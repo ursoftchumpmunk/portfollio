@@ -143,6 +143,38 @@
       color: var(--ink);
     }
 
+    .nav-pill.fullscreen-btn {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    /* Fullscreen Mode Styling */
+    #arenaPanel:fullscreen,
+    #arenaPanel:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at top, #af12ed 0%, #8b16e9 52%, #240742 100%);
+      border: none;
+      border-radius: 0;
+      padding: 8px;
+      justify-content: center;
+    }
+
+    #arenaPanel:fullscreen #lbaCanvas,
+    #arenaPanel:-webkit-full-screen #lbaCanvas {
+      max-width: none;
+      width: auto;
+      height: calc(100vh - 86px);
+      max-height: calc(100vw * (640 / 1060));
+    }
+
+    #arenaPanel:fullscreen .touch-controls-bar,
+    #arenaPanel:-webkit-full-screen .touch-controls-bar {
+      max-width: 1060px;
+      margin-top: 6px;
+      padding: 6px 12px;
+    }
+
     /* Main Arena Canvas Card */
     .arena-frame {
       width: 100%;
@@ -340,6 +372,7 @@
         <button class="nav-pill" data-tab="tweakPanel" onclick="switchHotbarTab('tweakPanel', this)">🎛️ TWEAK LAB</button>
         <button class="nav-pill" data-tab="dailyPanel" onclick="switchHotbarTab('dailyPanel', this)">🎒 EVERYDAY HOTBAR</button>
         <button class="nav-pill" data-tab="soundPanel" onclick="switchHotbarTab('soundPanel', this)">🔊 VIBE &amp; SOUND</button>
+        <button class="nav-pill fullscreen-btn" id="btnFullscreenHotbar" onclick="toggleGameFullscreen()">⛶ FULL SCREEN</button>
         <button class="nav-pill github-btn" onclick="copyFullHtmlToClipboard()">📋 COPY GITHUB HTML</button>
       </nav>
     </header>
@@ -360,6 +393,7 @@
         <div class="dpad-cluster">
           <button class="ctrl-btn cross" onclick="ensureAudio(); focusArenaCanvas(); if(game.state==='PLAYING') triggerTightCrossover();">⚡ CROSSOVER</button>
           <button class="ctrl-btn shoot" onpointerdown="event.preventDefault(); ensureAudio(); focusArenaCanvas(); if(game.state==='PLAYING' && !game.isChargingShot) beginShotOrDunkCharge();" onpointerup="if(game.isChargingShot) releaseShotOrDunk();" onpointercancel="if(game.isChargingShot) releaseShotOrDunk();">🏀 HOLD &amp; SHOOT</button>
+          <button class="ctrl-btn" id="btnFullscreenArena" style="background:#38bdf8;" onclick="toggleGameFullscreen()">⛶ FULL SCREEN</button>
         </div>
       </div>
     </main>
@@ -504,7 +538,7 @@
     const COURT_W = 1060;
     const COURT_H = 640;
     const HOOP = { x: 140, y: 320 };
-    const DUNK_ZONE_RADIUS = 115;
+    const DUNK_ZONE_RADIUS = 148;
     const THREE_POINT_LINE_RADIUS = 315;
     const FOUR_POINT_LINE_RADIUS = 570;
 
@@ -559,47 +593,14 @@
     ];
 
     /* =========================================================================
-       33 SELECTABLE COURTS: JULIAN, PRINCESS PEACH, MINION + ALL 30 NBA COURTS
+       4 SELECTABLE COURTS: JULIAN, CLUB BAR, DISCO CLUB & DESERT OASIS
        ========================================================================= */
     const COURT_ROSTER = [
-      { id: "JULIAN",         short: "JULIAN COURT",      name: "JULIAN COURT (FACE LOGO)", group: "SPECIAL", floor1: "#4c0d8a", floor2: "#5d12a6", keyFill: "rgba(238, 17, 123, 0.72)", lineColor: "#ffe600", accentColor: "#10ef83", logoText: "JULIAN" },
-      { id: "PRINCESS_PEACH", short: "PEACH COURT",       name: "PRINCESS PEACH COURT",     group: "SPECIAL", floor1: "#f472b6", floor2: "#f9a8d4", keyFill: "rgba(219, 39, 119, 0.72)", lineColor: "#ffe600", accentColor: "#38bdf8", logoText: "PEACH" },
-      { id: "MINION",         short: "MINION COURT",      name: "MINION BANANA COURT",      group: "SPECIAL", floor1: "#eab308", floor2: "#facc15", keyFill: "rgba(37, 99, 235, 0.82)",  lineColor: "#19082b", accentColor: "#10ef83", logoText: "MINION" },
-
-      { id: "ATL", short: "ATL HAWKS",        name: "ATLANTA HAWKS",          group: "EAST", floor1: "#c89b6e", floor2: "#be8f60", keyFill: "rgba(224, 58, 62, 0.82)",  lineColor: "#ffffff", accentColor: "#fdb927", logoText: "ATL" },
-      { id: "BOS", short: "BOS CELTICS",      name: "BOSTON CELTICS",         group: "EAST", floor1: "#cfa476", floor2: "#c39666", keyFill: "rgba(0, 122, 51, 0.85)",   lineColor: "#ffffff", accentColor: "#ba9653", logoText: "BOS" },
-      { id: "BKN", short: "BKN NETS",         name: "BROOKLYN NETS",          group: "EAST", floor1: "#94a3b8", floor2: "#8292a6", keyFill: "rgba(15, 23, 42, 0.88)",   lineColor: "#ffffff", accentColor: "#e2e8f0", logoText: "BKN" },
-      { id: "CHA", short: "CHA HORNETS",      name: "CHARLOTTE HORNETS",      group: "EAST", floor1: "#c99f74", floor2: "#bd9164", keyFill: "rgba(0, 120, 140, 0.85)",  lineColor: "#ffffff", accentColor: "#1d1160", logoText: "CHA" },
-      { id: "CHI", short: "CHI BULLS",        name: "CHICAGO BULLS",          group: "EAST", floor1: "#c9986a", floor2: "#bc8a5b", keyFill: "rgba(206, 17, 65, 0.85)",  lineColor: "#ffffff", accentColor: "#111827", logoText: "CHI" },
-      { id: "CLE", short: "CLE CAVALIERS",    name: "CLEVELAND CAVALIERS",    group: "EAST", floor1: "#c99b6e", floor2: "#bd8d5e", keyFill: "rgba(134, 0, 56, 0.86)",   lineColor: "#fdbb30", accentColor: "#041e42", logoText: "CLE" },
-      { id: "DET", short: "DET PISTONS",      name: "DETROIT PISTONS",        group: "EAST", floor1: "#c99b6e", floor2: "#bd8d5e", keyFill: "rgba(200, 16, 46, 0.84)",  lineColor: "#ffffff", accentColor: "#1d42ba", logoText: "DET" },
-      { id: "IND", short: "IND PACERS",       name: "INDIANA PACERS",         group: "EAST", floor1: "#cfa476", floor2: "#c29565", keyFill: "rgba(0, 45, 98, 0.86)",    lineColor: "#fdbb30", accentColor: "#fdbb30", logoText: "IND" },
-      { id: "MIA", short: "MIA HEAT",         name: "MIAMI HEAT",             group: "EAST", floor1: "#c69668", floor2: "#b88758", keyFill: "rgba(152, 0, 46, 0.86)",   lineColor: "#ffffff", accentColor: "#f9a01b", logoText: "MIA" },
-      { id: "MIL", short: "MIL BUCKS",        name: "MILWAUKEE BUCKS",        group: "EAST", floor1: "#cfa67a", floor2: "#c3986a", keyFill: "rgba(0, 71, 27, 0.86)",    lineColor: "#eee1c6", accentColor: "#0077c0", logoText: "MIL" },
-      { id: "NYK", short: "NY KNICKS",        name: "NEW YORK KNICKS",        group: "EAST", floor1: "#cfa172", floor2: "#c29362", keyFill: "rgba(0, 107, 182, 0.85)",  lineColor: "#f58426", accentColor: "#f58426", logoText: "NYK" },
-      { id: "ORL", short: "ORL MAGIC",        name: "ORLANDO MAGIC",          group: "EAST", floor1: "#c89b6e", floor2: "#ba8c5e", keyFill: "rgba(0, 125, 197, 0.85)",  lineColor: "#ffffff", accentColor: "#c4ced4", logoText: "ORL" },
-      { id: "PHI", short: "PHI 76ERS",        name: "PHILADELPHIA 76ERS",     group: "EAST", floor1: "#cfa172", floor2: "#c29362", keyFill: "rgba(0, 107, 182, 0.85)",  lineColor: "#ed174c", accentColor: "#ffffff", logoText: "PHI" },
-      { id: "TOR", short: "TOR RAPTORS",      name: "TORONTO RAPTORS",        group: "EAST", floor1: "#c69668", floor2: "#b88758", keyFill: "rgba(206, 17, 65, 0.85)",  lineColor: "#ffffff", accentColor: "#111827", logoText: "TOR" },
-      { id: "WAS", short: "WAS WIZARDS",      name: "WASHINGTON WIZARDS",     group: "EAST", floor1: "#c89b6e", floor2: "#ba8c5e", keyFill: "rgba(0, 43, 92, 0.86)",    lineColor: "#e31837", accentColor: "#ffffff", logoText: "WAS" },
-
-      { id: "DAL", short: "DAL MAVERICKS",    name: "DALLAS MAVERICKS",       group: "WEST", floor1: "#c89b6e", floor2: "#ba8c5e", keyFill: "rgba(0, 83, 188, 0.85)",   lineColor: "#ffffff", accentColor: "#b8c4ca", logoText: "DAL" },
-      { id: "DEN", short: "DEN NUGGETS",      name: "DENVER NUGGETS",         group: "WEST", floor1: "#cfa476", floor2: "#c29565", keyFill: "rgba(13, 34, 64, 0.88)",   lineColor: "#fec524", accentColor: "#8b2131", logoText: "DEN" },
-      { id: "GSW", short: "GS WARRIORS",      name: "GOLDEN STATE WARRIORS",  group: "WEST", floor1: "#d2a679", floor2: "#c5986a", keyFill: "rgba(29, 66, 138, 0.86)",  lineColor: "#ffc72c", accentColor: "#ffc72c", logoText: "GSW" },
-      { id: "HOU", short: "HOU ROCKETS",      name: "HOUSTON ROCKETS",        group: "WEST", floor1: "#c89b6e", floor2: "#ba8c5e", keyFill: "rgba(206, 17, 65, 0.85)",  lineColor: "#ffffff", accentColor: "#111827", logoText: "HOU" },
-      { id: "LAC", short: "LA CLIPPERS",      name: "LA CLIPPERS",            group: "WEST", floor1: "#c89b6e", floor2: "#ba8c5e", keyFill: "rgba(200, 16, 46, 0.84)",  lineColor: "#ffffff", accentColor: "#1d428a", logoText: "LAC" },
-      { id: "LAL", short: "LA LAKERS",        name: "LOS ANGELES LAKERS",     group: "WEST", floor1: "#d4a87a", floor2: "#c79a6c", keyFill: "rgba(85, 37, 130, 0.88)",  lineColor: "#fdb927", accentColor: "#fdb927", logoText: "LAL" },
-      { id: "MEM", short: "MEM GRIZZLIES",    name: "MEMPHIS GRIZZLIES",      group: "WEST", floor1: "#c49a70", floor2: "#b78c62", keyFill: "rgba(93, 118, 169, 0.86)", lineColor: "#ffffff", accentColor: "#12173f", logoText: "MEM" },
-      { id: "MIN", short: "MIN TIMBERWOLVES", name: "MINNESOTA TIMBERWOLVES", group: "WEST", floor1: "#c49a70", floor2: "#b78c62", keyFill: "rgba(12, 35, 64, 0.88)", lineColor: "#78be20", accentColor: "#236192", logoText: "MIN" },
-      { id: "NOP", short: "NO PELICANS",      name: "NEW ORLEANS PELICANS",   group: "WEST", floor1: "#cfa476", floor2: "#c29565", keyFill: "rgba(0, 22, 65, 0.88)",    lineColor: "#e31837", accentColor: "#85714d", logoText: "NOP" },
-      { id: "OKC", short: "OKC THUNDER",      name: "OKLAHOMA CITY THUNDER",  group: "WEST", floor1: "#cfa476", floor2: "#c29565", keyFill: "rgba(0, 125, 195, 0.86)",  lineColor: "#ef3b24", accentColor: "#fdbb30", logoText: "OKC" },
-      { id: "PHX", short: "PHX SUNS",         name: "PHOENIX SUNS",           group: "WEST", floor1: "#c89b6e", floor2: "#ba8c5e", keyFill: "rgba(29, 17, 96, 0.88)",   lineColor: "#e56020", accentColor: "#f9ad1b", logoText: "PHX" },
-      { id: "POR", short: "POR BLAZERS",      name: "PORTLAND TRAIL BLAZERS", group: "WEST", floor1: "#c69668", floor2: "#b88758", keyFill: "rgba(224, 58, 62, 0.85)",  lineColor: "#ffffff", accentColor: "#111827", logoText: "POR" },
-      { id: "SAC", short: "SAC KINGS",        name: "SACRAMENTO KINGS",       group: "WEST", floor1: "#c89b6e", floor2: "#ba8c5e", keyFill: "rgba(91, 43, 130, 0.88)",  lineColor: "#ffffff", accentColor: "#63727a", logoText: "SAC" },
-      { id: "SAS", short: "SA SPURS",         name: "SAN ANTONIO SPURS",      group: "WEST", floor1: "#c49a70", floor2: "#b78c62", keyFill: "rgba(30, 41, 59, 0.88)",   lineColor: "#ffffff", accentColor: "#c4ced4", logoText: "SAS" },
-      { id: "UTA", short: "UTA JAZZ",         name: "UTAH JAZZ",              group: "WEST", floor1: "#cfa476", floor2: "#c29565", keyFill: "rgba(0, 43, 92, 0.88)",    lineColor: "#f9a01b", accentColor: "#00471b", logoText: "UTA" }
+      { id: "JULIAN",     short: "JULIAN COURT", name: "JULIAN COURT (FACE LOGO)",     group: "ALL", floor1: "#4c0d8a", floor2: "#5d12a6", keyFill: "rgba(238, 17, 123, 0.72)", lineColor: "#ffe600", accentColor: "#10ef83", logoText: "JULIAN" },
+      { id: "CLUB_BAR",   short: "CLUB BAR",     name: "VIP NIGHTCLUB BAR ARENA",      group: "ALL", floor1: "#180a2e", floor2: "#261047", keyFill: "rgba(238, 17, 123, 0.78)", lineColor: "#10ef83", accentColor: "#ffe600", logoText: "VIP BAR" },
+      { id: "DISCO_CLUB", short: "DISCO CLUB",   name: "DISCO LIGHT-UP FLOOR ARENA",   group: "ALL", floor1: "#120724", floor2: "#1f0d3d", keyFill: "rgba(175, 18, 237, 0.65)", lineColor: "#ffffff", accentColor: "#ffe600", logoText: "DISCO" },
+      { id: "DESERT",     short: "DESERT OASIS", name: "DESERT DUNES & CACTUS COURT",  group: "ALL", floor1: "#f4c97a", floor2: "#eab55c", keyFill: "rgba(217, 119, 6, 0.72)",  lineColor: "#ffffff", accentColor: "#10ef83", logoText: "DESERT" }
     ];
-
-    let customizeCourtGroup = "SPECIAL";
 
     function getSelectedCourt() {
       return COURT_ROSTER.find((c) => c.id === storeData.courtId) || COURT_ROSTER[0];
@@ -1360,6 +1361,9 @@
       // Shot / Dunk Meter & Telemetry State
       isChargingShot: false,
       isDunkAttempt: false,
+      dunkStyle: "TOMAHAWK",
+      dunkRotation: 0,
+      dunkEffect: null,
       isFadingAway: false,
       fadeLeanX: 0,
       shotMeterPos: 0,
@@ -1970,21 +1974,29 @@
       // Manny cannot dunk at all—even inside the dunk zone he shoots a 2-hand jumper!
       if (distToHoop <= DUNK_ZONE_RADIUS && !isManny) {
         game.isDunkAttempt = true;
+        const dunkStyles = ["360_WINDMILL", "TOMAHAWK", "EASTBAY_LEGS", "REVERSE_BACK"];
+        game.dunkStyle = dunkStyles[Math.floor(Math.random() * dunkStyles.length)];
+        game.dunkRotation = 0;
         game.shotPointsValue = 2 + bonusPt;
-        game.activeShotZoneLabel = "DUNK";
+        game.activeShotZoneLabel = game.dunkStyle === "360_WINDMILL" ? "360 WINDMILL"
+          : game.dunkStyle === "EASTBAY_LEGS" ? "EASTBAY DUNK"
+          : game.dunkStyle === "REVERSE_BACK" ? "REVERSE SLAM"
+          : "TOMAHAWK";
         game.greenCenter = 0.72;
         game.greenWidth = clamp(0.25 * contest.meterScale * wheelGreenMult, 0.095, 0.44);
-        game.shotSpeed = 1.98 * wheelSpeedMult * peachFloatMult;
+        // Slow down the dunk bar during slow-motion takeoffs!
+        game.shotSpeed = 1.24 * wheelSpeedMult * peachFloatMult;
 
-        game.cameraZoom = 1.56;
+        // Slightly deeper court zoom focused on the rim & dunker
+        game.cameraZoom = 1.82;
         game.cameraFocusX = (player.x + HOOP.x) * 0.5;
         game.cameraFocusY = (player.y + HOOP.y) * 0.5;
 
         if (contest.tier === "CONTESTED") {
           game.contestedDunkActive = true;
-          spawnFloatingText(player.x, player.y - 54, "🔥 CONTESTED POSTER DUNK!!", PALETTE.hotPink, 1.15);
+          spawnFloatingText(player.x, player.y - 54, `🔥 SLOW-MO CONTESTED ${game.activeShotZoneLabel}!!`, PALETTE.hotPink, 1.15);
         } else {
-          spawnFloatingText(player.x, player.y - 54, "💥 SLAM DUNK ZOOM!!", PALETTE.neonMint, 1.12);
+          spawnFloatingText(player.x, player.y - 54, `⚡ SLOW-MO ${game.activeShotZoneLabel}!!`, PALETTE.neonMint, 1.12);
         }
       } else {
         game.isDunkAttempt = false;
@@ -2029,18 +2041,49 @@
 
       if (game.isDunkAttempt) {
         game.isDunkAttempt = false;
+        const styleUsed = game.dunkStyle || "TOMAHAWK";
+        game.dunkRotation = 0;
         if (inGreen) {
           const dunkPts = game.shotPointsValue || 2;
           const greenCallout = sfxGreen();
           sfxRimSlam();
-          triggerScreenShake(15, 0.34);
-          spawnParticleBurst(HOOP.x, HOOP.y - 16, [PALETTE.neonMint, PALETTE.brightYellow, PALETTE.hotPink], 38, 300);
+          triggerScreenShake(17, 0.38);
+
+          // Unique Visual Effect & Banner per Dunk Technique!
+          let styleTitle = "💥 TOMAHAWK SLAM";
+          let burstColors = [PALETTE.neonMint, PALETTE.brightYellow, PALETTE.hotPink];
+          if (styleUsed === "360_WINDMILL") {
+            styleTitle = "🌪️ 360° WINDMILL TORNADO";
+            burstColors = ["#38bdf8", PALETTE.neonMint, "#ffffff"];
+            shockwaveRings.push({ x: HOOP.x, y: HOOP.y - 16, r: 16, maxR: 155, color: "#38bdf8", life: 0.45, maxLife: 0.45 });
+            shockwaveRings.push({ x: HOOP.x, y: HOOP.y - 16, r: 8, maxR: 110, color: PALETTE.neonMint, life: 0.38, maxLife: 0.38 });
+          } else if (styleUsed === "EASTBAY_LEGS") {
+            styleTitle = "⚡ EASTBAY BETWEEN-THE-LEGS";
+            burstColors = [PALETTE.brightYellow, PALETTE.vividMagenta, PALETTE.neonMint];
+            shockwaveRings.push({ x: HOOP.x, y: HOOP.y - 16, r: 14, maxR: 145, color: PALETTE.brightYellow, life: 0.42, maxLife: 0.42 });
+          } else if (styleUsed === "REVERSE_BACK") {
+            styleTitle = "🔥 REVERSE BACK-SCRATCHER";
+            burstColors = [PALETTE.hotPink, "#ff6b00", PALETTE.brightYellow];
+            shockwaveRings.push({ x: HOOP.x, y: HOOP.y - 16, r: 14, maxR: 145, color: PALETTE.hotPink, life: 0.42, maxLife: 0.42 });
+          } else {
+            shockwaveRings.push({ x: HOOP.x, y: HOOP.y - 16, r: 14, maxR: 135, color: PALETTE.neonMint, life: 0.40, maxLife: 0.40 });
+          }
+
+          game.dunkEffect = {
+            style: styleUsed,
+            x: HOOP.x,
+            y: HOOP.y - 16,
+            timer: 0.65,
+            maxTimer: 0.65
+          };
+
+          spawnParticleBurst(HOOP.x, HOOP.y - 16, burstColors, 48, 340);
+          game.slowMoTimer = 0.45;
           if (wasContested) {
-            spawnScreenConfetti(90);
-            game.slowMoTimer = 0.35;
+            spawnScreenConfetti(105);
           }
           game.lastShotBanner = {
-            text: `💥 POSTER DUNK (+${dunkPts}) • ${feet} FT (${zoneLbl}) • ${contest.label}`,
+            text: `${styleTitle} (+${dunkPts}) • ${feet} FT • ${contest.label}`,
             color: PALETTE.neonMint,
             timer: 3.4
           };
@@ -2058,7 +2101,7 @@
           if (game.state !== "WIN" && game.state !== "SPIN_WHEEL") {
             game.state = "RIM_HANG";
           }
-          spawnFloatingText(HOOP.x + 40, HOOP.y - 78, `${greenCallout} POSTER DUNK +${dunkPts}!!`, PALETTE.neonMint, 1.3);
+          spawnFloatingText(HOOP.x + 48, HOOP.y - 82, `${greenCallout} ${styleTitle} +${dunkPts}!!`, PALETTE.neonMint, 1.32);
         } else {
           game.streak = 0;
           game.onFire = false;
@@ -2450,27 +2493,13 @@
           }
         });
 
-        // 2. Court Category Tabs (y = 264..298)
-        const groups = [
-          { id: "SPECIAL", x: 64,  w: 295 },
-          { id: "EAST",    x: 374, w: 305 },
-          { id: "WEST",    x: 694, w: 302 }
-        ];
-        groups.forEach((g) => {
-          if (pt.x >= g.x && pt.x <= g.x + g.w && pt.y >= 264 && pt.y <= 298) {
-            customizeCourtGroup = g.id;
-            playSynth(587.33, 0.1, "triangle", 0.18);
-          }
-        });
-
-        // 3. Court Swatch Grid (Up to 15 cards in 5x3 layout: y = 308..516)
-        const visibleCourts = COURT_ROSTER.filter((c) => c.group === customizeCourtGroup);
-        visibleCourts.forEach((court, idx) => {
-          const col = idx % 5;
-          const row = Math.floor(idx / 5);
-          const cx = 64 + col * 189;
-          const cy = 308 + row * 68;
-          if (pt.x >= cx && pt.x <= cx + 174 && pt.y >= cy && pt.y <= cy + 60) {
+        // 2. 4 Court Cards Grid (2x2 layout: y = 304..496)
+        COURT_ROSTER.forEach((court, idx) => {
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          const cx = 64 + col * 474;
+          const cy = 304 + row * 98;
+          if (pt.x >= cx && pt.x <= cx + 458 && pt.y >= cy && pt.y <= cy + 84) {
             storeData.courtId = court.id;
             saveStore();
             sfxPowerup();
@@ -2478,7 +2507,7 @@
           }
         });
 
-        // 4. 5 Jersey Color Swatches (Bottom Left: y = 550)
+        // 3. 5 Jersey Color Swatches (Bottom Left: y = 550)
         const swatches = ["#ffe600", "#10ef83", "#ee117b", "#9eca35", "#af12ed"];
         swatches.forEach((col, idx) => {
           const sx = 250 + idx * 54;
@@ -2489,7 +2518,7 @@
           }
         });
 
-        // 5. Save & Back to Home Button
+        // 4. Save & Back to Home Button
         if (pt.x >= 620 && pt.x <= 996 && pt.y >= 522 && pt.y <= 578) {
           game.state = "HOME";
           playSynth(523.25, 0.12, "triangle", 0.2);
@@ -2568,6 +2597,10 @@
       if (game.lastShotBanner && game.lastShotBanner.timer > 0) {
         game.lastShotBanner.timer -= dt;
         if (game.lastShotBanner.timer <= 0) game.lastShotBanner = null;
+      }
+      if (game.dunkEffect && game.dunkEffect.timer > 0) {
+        game.dunkEffect.timer -= dt;
+        if (game.dunkEffect.timer <= 0) game.dunkEffect = null;
       }
 
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -2715,7 +2748,10 @@
       }
 
       let simDt = dt;
-      if (game.slowMoTimer > 0) {
+      if (game.isChargingShot && game.isDunkAttempt) {
+        // Slow-motion flight while charging a dunk!
+        simDt = dt * 0.36;
+      } else if (game.slowMoTimer > 0) {
         game.slowMoTimer = Math.max(0, game.slowMoTimer - dt);
         simDt = dt * 0.42;
       }
@@ -2732,7 +2768,9 @@
       }
 
       if (game.isChargingShot) {
-        game.shotMeterPos += game.shotMeterDir * game.shotSpeed * simDt;
+        // Dunk meter advances smoothly in slow-mo using real dt; jump shots use simDt
+        const meterDt = game.isDunkAttempt ? dt : simDt;
+        game.shotMeterPos += game.shotMeterDir * game.shotSpeed * meterDt;
         if (game.shotMeterPos >= 1) {
           game.shotMeterPos = 1;
           game.shotMeterDir = -1;
@@ -2742,12 +2780,38 @@
         }
 
         if (game.isDunkAttempt) {
-          player.z = 22 + Math.sin(game.shotMeterPos * Math.PI) * 28;
-          player.x += (HOOP.x + 16 - player.x) * Math.min(1, simDt * 6);
-          player.y += (HOOP.y - player.y) * Math.min(1, simDt * 6);
-          ball.x = player.x - 10;
-          ball.y = player.y - 8;
-          ball.z = player.z + 18;
+          const arcT = Math.sin(game.shotMeterPos * Math.PI);
+          player.z = 26 + arcT * 36;
+          player.x += (HOOP.x + 16 - player.x) * Math.min(1, simDt * 7.5);
+          player.y += (HOOP.y - player.y) * Math.min(1, simDt * 7.5);
+          game.cameraFocusX = (player.x + HOOP.x) * 0.5;
+          game.cameraFocusY = (player.y + HOOP.y) * 0.5;
+
+          // Distinct mid-air body pose & ball path for each dunk technique!
+          if (game.dunkStyle === "360_WINDMILL") {
+            game.dunkRotation = game.shotMeterPos * Math.PI * 2;
+            const wmAng = game.shotMeterPos * Math.PI * 2;
+            ball.x = player.x + Math.cos(wmAng) * 20;
+            ball.y = player.y - 6 + Math.sin(wmAng) * 14;
+            ball.z = player.z + 20;
+          } else if (game.dunkStyle === "EASTBAY_LEGS") {
+            game.dunkRotation = Math.sin(game.shotMeterPos * Math.PI) * -0.25;
+            const underLegs = Math.sin(game.shotMeterPos * Math.PI);
+            ball.x = player.x - 10;
+            ball.y = player.y + 4;
+            ball.z = player.z + 4 + (1 - underLegs) * 18;
+          } else if (game.dunkStyle === "REVERSE_BACK") {
+            game.dunkRotation = Math.PI * 0.85 * Math.min(1, game.shotMeterPos * 1.4);
+            ball.x = player.x + 12;
+            ball.y = player.y - 10;
+            ball.z = player.z + 24;
+          } else {
+            // Classic Tomahawk cock-back
+            game.dunkRotation = -0.32 * (1 - game.shotMeterPos);
+            ball.x = player.x + 12 * (1 - game.shotMeterPos) - 10 * game.shotMeterPos;
+            ball.y = player.y - 8;
+            ball.z = player.z + 24;
+          }
         }
       }
 
@@ -3881,19 +3945,203 @@
 
     function drawCourt() {
       const court = getSelectedCourt();
+      const t = performance.now() * 0.004;
 
-      ctx.fillStyle = court.floor1;
-      ctx.fillRect(0, 0, COURT_W, COURT_H);
+      if (court.id === "DISCO_CLUB") {
+        // Disco Club Floor with Light-Up Multicolor Squares!
+        ctx.fillStyle = "#120724";
+        ctx.fillRect(0, 0, COURT_W, COURT_H);
 
-      ctx.fillStyle = court.floor2;
-      for (let y = 24; y < COURT_H - 24; y += 36) {
-        ctx.fillRect(24, y, COURT_W - 48, 18);
+        const discoCols = ["#8b16e9", "#9eca35", "#af12ed", "#ee117b", "#10ef83", "#ffe600", "#38bdf8"];
+        const tileSize = 48;
+        let rowIdx = 0;
+        for (let y = 24; y < COURT_H - 24; y += tileSize) {
+          let colIdx = 0;
+          for (let x = 24; x < COURT_W - 24; x += tileSize) {
+            const w = Math.min(tileSize, COURT_W - 24 - x);
+            const h = Math.min(tileSize, COURT_H - 24 - y);
+            const pulse = Math.sin(t * 2.2 + rowIdx * 0.9 + colIdx * 1.1);
+            const cIndex = (rowIdx * 3 + colIdx * 5 + Math.floor(t * 1.6)) % discoCols.length;
+            ctx.fillStyle = discoCols[Math.abs(cIndex)];
+            ctx.globalAlpha = pulse > 0.15 ? 0.78 : 0.28;
+            ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = "#19082b";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, y, w, h);
+            colIdx++;
+          }
+          rowIdx++;
+        }
+      } else if (court.id === "DESERT") {
+        // Desert Basketball Court: Golden Sand Dunes, Background Sand Mountains, Oasis Pools & Cactuses!
+        ctx.fillStyle = "#f4c97a";
+        ctx.fillRect(0, 0, COURT_W, COURT_H);
+
+        // Wavy Sand Ripple Stripes
+        ctx.fillStyle = "#eab55c";
+        for (let y = 24; y < COURT_H - 24; y += 38) {
+          ctx.fillRect(24, y, COURT_W - 48, 16);
+        }
+
+        // Sand Mountains in the Background (Top Edge Panorama)
+        const mountains = [
+          { x: 140, w: 220, h: 92, col: "#d97706" },
+          { x: 330, w: 260, h: 112, col: "#b45309" },
+          { x: 560, w: 240, h: 98, col: "#d97706" },
+          { x: 780, w: 250, h: 118, col: "#b45309" },
+          { x: 960, w: 180, h: 88, col: "#d97706" }
+        ];
+        mountains.forEach((m) => {
+          ctx.fillStyle = m.col;
+          ctx.strokeStyle = PALETTE.darkInk;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(m.x - m.w * 0.5, 128);
+          ctx.quadraticCurveTo(m.x, 128 - m.h * 1.45, m.x + m.w * 0.5, 128);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Sunlit Dune Ridge Highlight
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath();
+          ctx.moveTo(m.x, 128 - m.h * 0.72);
+          ctx.quadraticCurveTo(m.x + m.w * 0.22, 128 - m.h * 0.3, m.x + m.w * 0.45, 128);
+          ctx.lineTo(m.x - m.w * 0.06, 128);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // Small Sparkling Oasis Pools of Water
+        const pools = [
+          { x: 375, y: 155, rx: 48, ry: 22 },
+          { x: 855, y: 175, rx: 56, ry: 25 },
+          { x: 430, y: 535, rx: 52, ry: 23 },
+          { x: 910, y: 505, rx: 46, ry: 21 }
+        ];
+        pools.forEach((pl, idx) => {
+          ctx.fillStyle = "#0ea5e9";
+          ctx.strokeStyle = "#bae6fd";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(pl.x, pl.y, pl.rx, pl.ry, idx % 2 === 0 ? 0.14 : -0.14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Shimmering Water Wave Highlight
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(pl.x - 6, pl.y - 2, pl.rx * 0.48, 0.15 * Math.PI, 0.75 * Math.PI);
+          ctx.stroke();
+        });
+
+        // Cactuses Scattered Around the Desert Court!
+        const cactuses = [
+          { x: 295, y: 110, s: 0.95 }, { x: 485, y: 105, s: 0.85 }, { x: 745, y: 112, s: 1.0 },
+          { x: 985, y: 135, s: 0.92 }, { x: 310, y: 565, s: 1.0 },  { x: 640, y: 575, s: 0.9 },
+          { x: 815, y: 565, s: 1.05 }, { x: 995, y: 425, s: 0.95 }, { x: 995, y: 255, s: 0.88 },
+          { x: 675, y: 195, s: 0.82 }, { x: 525, y: 470, s: 0.84 }
+        ];
+        cactuses.forEach((c) => {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(c.s, c.s);
+          ctx.fillStyle = "#16a34a";
+          ctx.strokeStyle = PALETTE.darkInk;
+          ctx.lineWidth = 3;
+
+          // Main Trunk
+          ctx.beginPath();
+          ctx.roundRect(-7, -34, 14, 42, 7);
+          ctx.fill();
+          ctx.stroke();
+
+          // Left & Right Cactus Arms
+          ctx.beginPath();
+          ctx.roundRect(-19, -24, 13, 8, 4);
+          ctx.roundRect(-19, -32, 8, 15, 4);
+          ctx.roundRect(6, -18, 13, 8, 4);
+          ctx.roundRect(11, -27, 8, 16, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          // Pink Desert Flower on Top
+          ctx.fillStyle = PALETTE.hotPink;
+          ctx.beginPath();
+          ctx.arc(0, -37, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      } else if (court.id === "CLUB_BAR") {
+        // Club Bar Arena: Sleek Dark Club Floor + Full Illuminated VIP Bar Counter & Neon Bottles!
+        ctx.fillStyle = court.floor1;
+        ctx.fillRect(0, 0, COURT_W, COURT_H);
+
+        ctx.fillStyle = court.floor2;
+        for (let y = 24; y < COURT_H - 24; y += 36) {
+          ctx.fillRect(24, y, COURT_W - 48, 18);
+        }
+
+        // VIP Nightclub Bar Counter Along the Back Wall (Top) & Right Lounge
+        ctx.fillStyle = "#2e1065";
+        ctx.strokeStyle = PALETTE.neonMint;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.roundRect(275, 28, 560, 74, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        // Glowing Neon Bar Top & Colorful Soda/Juice Bottles
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(290, 36, 530, 26);
+        const bottleCols = [PALETTE.hotPink, PALETTE.neonMint, PALETTE.brightYellow, "#38bdf8", PALETTE.slimeGreen, PALETTE.vividMagenta];
+        for (let b = 0; b < 14; b++) {
+          const bx = 308 + b * 36;
+          ctx.fillStyle = bottleCols[b % bottleCols.length];
+          ctx.strokeStyle = PALETTE.darkInk;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(bx, 40, 12, 18, 3);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Round Neon Bar Stools in Front of the Counter
+        for (let s = 0; s < 7; s++) {
+          const sx = 320 + s * 78;
+          ctx.fillStyle = s % 2 === 0 ? PALETTE.hotPink : PALETTE.brightYellow;
+          ctx.strokeStyle = PALETTE.darkInk;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(sx, 114, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Neon "CLUB LBA BAR" Sign
+        ctx.font = "900 22px 'Bangers', Impact, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = PALETTE.brightYellow;
+        ctx.fillText("🍹 VIP CLUB BAR & LOUNGE 🎶", 555, 88);
+      } else {
+        // Julian Court
+        ctx.fillStyle = court.floor1;
+        ctx.fillRect(0, 0, COURT_W, COURT_H);
+
+        ctx.fillStyle = court.floor2;
+        for (let y = 24; y < COURT_H - 24; y += 36) {
+          ctx.fillRect(24, y, COURT_W - 48, 18);
+        }
       }
 
+      // Outer Court Boundary
       ctx.strokeStyle = court.lineColor;
       ctx.lineWidth = 6;
       ctx.strokeRect(24, 24, COURT_W - 48, COURT_H - 48);
 
+      // Center Court Logo
       const logoX = 560;
       const logoY = COURT_H / 2;
       ctx.save();
@@ -3914,24 +4162,6 @@
         ctx.strokeText("JULIAN COURT", logoX, logoY + 72);
         ctx.fillStyle = PALETTE.brightYellow;
         ctx.fillText("JULIAN COURT", logoX, logoY + 72);
-      } else if (court.id === "PRINCESS_PEACH") {
-        drawCharacterBitmoji("PRINCESS_PEACH", logoX, logoY - 6, 50, { showBody: false });
-        ctx.font = "900 21px 'Bangers', Impact, sans-serif";
-        ctx.textAlign = "center";
-        ctx.strokeStyle = PALETTE.darkInk;
-        ctx.lineWidth = 4;
-        ctx.strokeText("PRINCESS PEACH", logoX, logoY + 72);
-        ctx.fillStyle = "#ffe600";
-        ctx.fillText("PRINCESS PEACH", logoX, logoY + 72);
-      } else if (court.id === "MINION") {
-        drawCharacterBitmoji("MINION", logoX, logoY - 6, 48, { showBody: false });
-        ctx.font = "900 21px 'Bangers', Impact, sans-serif";
-        ctx.textAlign = "center";
-        ctx.strokeStyle = PALETTE.darkInk;
-        ctx.lineWidth = 4;
-        ctx.strokeText("MINION ARENA", logoX, logoY + 72);
-        ctx.fillStyle = "#2563eb";
-        ctx.fillText("MINION ARENA", logoX, logoY + 72);
       } else {
         ctx.beginPath();
         ctx.arc(logoX, logoY, 72, 0, Math.PI * 2);
@@ -3941,7 +4171,7 @@
         ctx.strokeStyle = court.lineColor;
         ctx.stroke();
 
-        ctx.font = "900 44px 'Bangers', Impact, sans-serif";
+        ctx.font = "900 42px 'Bangers', Impact, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.strokeStyle = PALETTE.darkInk;
@@ -3952,10 +4182,11 @@
 
         ctx.font = "900 13px 'Fredoka', sans-serif";
         ctx.fillStyle = court.accentColor;
-        ctx.fillText(court.name, logoX, logoY + 34);
+        ctx.fillText(court.short, logoX, logoY + 34);
       }
       ctx.restore();
 
+      // Painted Key / 2-Point Paint Area
       ctx.fillStyle = court.keyFill;
       ctx.strokeStyle = court.lineColor;
       ctx.lineWidth = 5;
@@ -3964,6 +4195,7 @@
       ctx.fill();
       ctx.stroke();
 
+      // Dunk Zone Arc
       ctx.save();
       ctx.setLineDash([8, 6]);
       ctx.strokeStyle = PALETTE.neonMint;
@@ -3978,6 +4210,15 @@
       ctx.textAlign = "left";
       ctx.fillText("DUNK ZONE", HOOP.x + 26, HOOP.y + 82);
 
+      // 2-Point Line Label inside the 2-Point Zone
+      ctx.font = "900 18px 'Bangers', sans-serif";
+      ctx.strokeStyle = PALETTE.darkInk;
+      ctx.lineWidth = 4;
+      ctx.strokeText("2-PT ZONE", HOOP.x + 145, 56);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText("2-PT ZONE", HOOP.x + 145, 56);
+
+      // 3-Point Line Arc & Label
       ctx.strokeStyle = court.lineColor;
       ctx.lineWidth = 6;
       ctx.beginPath();
@@ -3985,9 +4226,13 @@
       ctx.stroke();
 
       ctx.font = "900 18px 'Bangers', sans-serif";
+      ctx.strokeStyle = PALETTE.darkInk;
+      ctx.lineWidth = 4;
+      ctx.strokeText("3-PT LINE", HOOP.x + THREE_POINT_LINE_RADIUS - 78, 56);
       ctx.fillStyle = court.lineColor;
       ctx.fillText("3-PT LINE", HOOP.x + THREE_POINT_LINE_RADIUS - 78, 56);
 
+      // 4-Point Line Arc & Label
       ctx.save();
       ctx.setLineDash([16, 10]);
       ctx.strokeStyle = court.accentColor;
@@ -3998,11 +4243,17 @@
       ctx.restore();
 
       ctx.font = "900 22px 'Bangers', sans-serif";
+      ctx.strokeStyle = PALETTE.darkInk;
+      ctx.lineWidth = 4;
+      ctx.strokeText("🔥 4-PT LINE", HOOP.x + FOUR_POINT_LINE_RADIUS - 30, 58);
       ctx.fillStyle = court.accentColor;
       ctx.fillText("🔥 4-PT LINE", HOOP.x + FOUR_POINT_LINE_RADIUS - 30, 58);
 
       ctx.font = "900 16px 'Bangers', sans-serif";
       ctx.textAlign = "right";
+      ctx.strokeStyle = PALETTE.darkInk;
+      ctx.lineWidth = 4;
+      ctx.strokeText(`🏟️ ${court.name}`, COURT_W - 42, COURT_H - 36);
       ctx.fillStyle = court.lineColor;
       ctx.fillText(`🏟️ ${court.name}`, COURT_W - 42, COURT_H - 36);
     }
@@ -4179,7 +4430,11 @@
       }
 
       ctx.save();
-      if (game.isChargingShot && !game.isDunkAttempt && Math.abs(game.fadeLeanX) > 0.01) {
+      if (game.isChargingShot && game.isDunkAttempt && Math.abs(game.dunkRotation) > 0.01) {
+        ctx.translate(player.x, drawY);
+        ctx.rotate(game.dunkRotation);
+        ctx.translate(-player.x, -drawY);
+      } else if (game.isChargingShot && !game.isDunkAttempt && Math.abs(game.fadeLeanX) > 0.01) {
         ctx.translate(player.x, drawY);
         ctx.rotate(game.fadeLeanX);
         ctx.translate(-player.x, -drawY);
@@ -6497,7 +6752,352 @@
           ctx.fillStyle = "#f9a8d4";
           ctx.fillText("⭐ POYO! COPY ABILITY!!", kx, ky - 34);
         } else if (fa.type === "JOKER_ACID") {
-          // Cut to a Full-Screen Chemical Factory Acid Vat Cutscene!
+          // 1% Rare Cutscene: Chemical Factory Acid Vat -> Joker Shoves Defender In -> Diamonds Rise!
+          ctx.restore();
+          ctx.save();
+
+          const fadeOut = p >= 0.85 ? clamp((p - 0.85) / 0.15, 0, 1) : 0;
+          ctx.globalAlpha = 1 - fadeOut;
+
+          // 1. Dark Gotham Chemical Factory Backdrop
+          const vatBg = ctx.createLinearGradient(0, 0, 0, COURT_H);
+          vatBg.addColorStop(0, "#120624");
+          vatBg.addColorStop(0.62, "#240b42");
+          vatBg.addColorStop(1, "#090312");
+          ctx.fillStyle = vatBg;
+          ctx.fillRect(0, 0, COURT_W, COURT_H);
+
+          // Industrial Steel Pipes & Catwalk Railings
+          ctx.fillStyle = "#334155";
+          ctx.strokeStyle = PALETTE.darkInk;
+          ctx.lineWidth = 4;
+          ctx.fillRect(0, 290, 395, 26);
+          ctx.strokeRect(0, 290, 395, 26);
+          ctx.fillRect(665, 290, 395, 26);
+          ctx.strokeRect(665, 290, 395, 26);
+
+          // 2. Giant Bubbling Neon-Green Acid Vat in the Center!
+          const vatX = COURT_W / 2 - 145;
+          const vatY = 305;
+          const vatW = 290;
+          const vatH = 265;
+
+          ctx.fillStyle = "#1e293b";
+          ctx.strokeStyle = PALETTE.darkInk;
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.roundRect(vatX - 14, vatY - 10, vatW + 28, vatH + 20, 18);
+          ctx.fill();
+          ctx.stroke();
+
+          // Glowing Toxic Acid Pool
+          const acidGrad = ctx.createLinearGradient(0, vatY, 0, vatY + vatH);
+          acidGrad.addColorStop(0, PALETTE.neonMint);
+          acidGrad.addColorStop(0.5, PALETTE.slimeGreen);
+          acidGrad.addColorStop(1, "#15803d");
+          ctx.fillStyle = acidGrad;
+          ctx.fillRect(vatX, vatY + 18, vatW, vatH - 18);
+
+          // Bubbling Acid Surface & Toxic Fumes
+          for (let b = 0; b < 12; b++) {
+            const bx = vatX + 22 + ((b * 47) % (vatW - 44));
+            const by = vatY + 24 + Math.sin(p * 18 + b * 1.9) * 8;
+            const br = 6 + ((b * 3) % 8);
+            ctx.fillStyle = b % 2 === 0 ? "#bbf7d0" : PALETTE.brightYellow;
+            ctx.beginPath();
+            ctx.arc(bx, by, br, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 3. The Joker on the Left Catwalk Shoving the Defender Into the Vat!
+          const jx = 345;
+          const jy = 248;
+          const shoveT = clamp(p / 0.28, 0, 1);
+
+          ctx.save();
+          ctx.translate(jx, jy);
+          // Purple Tuxedo Coat & Green Vest
+          ctx.fillStyle = PALETTE.electricPurple;
+          ctx.strokeStyle = PALETTE.darkInk;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.roundRect(-18, -8, 36, 48, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = PALETTE.slimeGreen;
+          ctx.fillRect(-8, -4, 16, 32);
+
+          // Shoving Arms
+          ctx.strokeStyle = PALETTE.electricPurple;
+          ctx.lineWidth = 10;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(14, 4);
+          ctx.lineTo(14 + shoveT * 36, -4);
+          ctx.stroke();
+
+          // Chalk-White Face, Wild Green Hair & Crimson Grin
+          ctx.fillStyle = "#f8fafc";
+          ctx.strokeStyle = PALETTE.darkInk;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, -24, 17, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = PALETTE.slimeGreen;
+          ctx.beginPath();
+          ctx.arc(0, -28, 18, Math.PI * 0.9, Math.PI * 2.1);
+          ctx.fill();
+          ctx.stroke();
+
+          drawGooglyEyes(-5, -26, 5, -26, 1.8, 0.8, 3.6);
+          ctx.strokeStyle = "#dc2626";
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(0, -20, 10, 0.1 * Math.PI, 0.9 * Math.PI);
+          ctx.stroke();
+          ctx.restore();
+
+          // 4. Defender Falling Into Acid -> Sparkling Diamonds Floating Out!
+          if (p < 0.45) {
+            const fallT = p / 0.45;
+            const defX = 395 + fallT * 135;
+            const defY = 250 + fallT * fallT * 175;
+            ctx.save();
+            ctx.translate(defX, defY);
+            ctx.rotate(fallT * 11);
+            drawChaserSilhouette(fa.spec, 0, 0, 26, 0, true);
+            ctx.restore();
+          } else {
+            const gemT = (p - 0.45) / 0.55;
+            // Acid Splash Droplets
+            if (gemT < 0.35) {
+              for (let sp = 0; sp < 10; sp++) {
+                const sAng = -Math.PI + (sp / 9) * Math.PI;
+                const sDist = 30 + gemT * 240;
+                ctx.fillStyle = PALETTE.neonMint;
+                ctx.beginPath();
+                ctx.arc(COURT_W / 2 + Math.cos(sAng) * sDist, vatY + 18 + Math.sin(sAng) * sDist, 7, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            // Sparkling Giant Diamonds Rising Out of the Acid Vat!
+            for (let d = 0; d < 7; d++) {
+              const dx = COURT_W / 2 + (d - 3) * 44 + Math.sin(gemT * 8 + d) * 10;
+              const dy = vatY + 10 - gemT * (155 + (d % 3) * 38);
+              ctx.save();
+              ctx.translate(dx, dy);
+              ctx.rotate(Math.sin(gemT * 6 + d) * 0.25);
+              ctx.fillStyle = d % 2 === 0 ? "#38bdf8" : "#e0f2fe";
+              ctx.strokeStyle = PALETTE.darkInk;
+              ctx.lineWidth = 2.8;
+              ctx.beginPath();
+              ctx.moveTo(0, -16);
+              ctx.lineTo(14, -3);
+              ctx.lineTo(0, 16);
+              ctx.lineTo(-14, -3);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          ctx.font = "900 38px 'Bangers', Impact, sans-serif";
+          ctx.textAlign = "center";
+          ctx.strokeStyle = PALETTE.darkInk;
+          ctx.lineWidth = 7;
+          ctx.strokeText("🃏 1% RARE JOKER ACID VAT TRANSFORMATION!! 💎", COURT_W / 2, 74);
+          ctx.fillStyle = PALETTE.neonMint;
+          ctx.fillText("🃏 1% RARE JOKER ACID VAT TRANSFORMATION!! 💎", COURT_W / 2, 74);
+
+          ctx.restore();
+          ctx.save();
+        } else if (fa.type === "TESSERACT_LASER") {
+          // 5-Second 1% Rare Cutscene: Cosmic Space Warp -> Floating Tesseract Cube -> Mega-Laser -> Blinding White-Out -> Return to Court!
+          ctx.restore();
+          ctx.save();
+
+          const fadeBackStart = 0.86;
+          const sceneAlpha = p >= fadeBackStart ? clamp(1 - (p - fadeBackStart) / (1 - fadeBackStart), 0, 1) : 1;
+          ctx.globalAlpha = sceneAlpha;
+
+          // 1. Deep Cosmic Nebula & Starfield Backdrop
+          const spaceGrad = ctx.createRadialGradient(COURT_W * 0.35, COURT_H * 0.45, 30, COURT_W * 0.5, COURT_H * 0.5, 680);
+          spaceGrad.addColorStop(0, "#1e1b4b");
+          spaceGrad.addColorStop(0.5, "#090418");
+          spaceGrad.addColorStop(1, "#020108");
+          ctx.fillStyle = spaceGrad;
+          ctx.fillRect(0, 0, COURT_W, COURT_H);
+
+          // Twinkling Cosmic Stars & Warp Streaks
+          for (let st = 0; st < 42; st++) {
+            const sx = (st * 197 + p * 60) % COURT_W;
+            const sy = (st * 131) % COURT_H;
+            const twinkle = 0.45 + 0.55 * Math.sin(p * 26 + st * 1.7);
+            ctx.fillStyle = st % 4 === 0 ? "#38bdf8" : st % 5 === 0 ? PALETTE.hotPink : "#ffffff";
+            ctx.globalAlpha = sceneAlpha * twinkle;
+            ctx.beginPath();
+            ctx.arc(sx, sy, (st % 3) + 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = sceneAlpha;
+
+          // Swirling Space-Time Warp Vortex Rings Around the Tesseract
+          const cubeX = 270;
+          const cubeY = COURT_H * 0.50;
+          const targetX = 785;
+          const targetY = COURT_H * 0.52;
+
+          for (let r = 0; r < 4; r++) {
+            const ringR = 54 + r * 36 + Math.sin(p * 18 + r) * 8;
+            ctx.save();
+            ctx.translate(cubeX, cubeY);
+            ctx.rotate(p * (r % 2 === 0 ? 4.5 : -3.8) + r);
+            ctx.strokeStyle = r % 2 === 0 ? "#38bdf8" : PALETTE.vividMagenta;
+            ctx.lineWidth = 4;
+            ctx.setLineDash([28, 16]);
+            ctx.beginPath();
+            ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 2. Floating 3D-Style Rotating Glowing Tesseract Hypercube!
+          const chargeT = clamp(p / 0.30, 0, 1);
+          const cubePulse = 1 + Math.sin(p * 32) * 0.08 + chargeT * 0.25;
+          ctx.save();
+          ctx.translate(cubeX, cubeY + Math.sin(p * 8) * 10);
+          ctx.rotate(p * 3.4);
+          ctx.scale(cubePulse, cubePulse);
+
+          // Outer Radiant Aura
+          const auraGrad = ctx.createRadialGradient(0, 0, 8, 0, 0, 82);
+          auraGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+          auraGrad.addColorStop(0.45, "rgba(56, 189, 248, 0.65)");
+          auraGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+          ctx.fillStyle = auraGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, 82, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Outer & Inner Hypercube Squares + Corner Connectors
+          const outS = 38;
+          const inS = 19;
+          const offX = Math.cos(p * 5) * 8;
+          const offY = Math.sin(p * 5) * 8;
+
+          ctx.fillStyle = "rgba(14, 165, 233, 0.36)";
+          ctx.strokeStyle = "#e0f2fe";
+          ctx.lineWidth = 4;
+          ctx.fillRect(-outS, -outS, outS * 2, outS * 2);
+          ctx.strokeRect(-outS, -outS, outS * 2, outS * 2);
+
+          ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 3;
+          ctx.fillRect(-inS + offX, -inS + offY, inS * 2, inS * 2);
+          ctx.strokeRect(-inS + offX, -inS + offY, inS * 2, inS * 2);
+
+          // Hypercube 4D Corner Struts
+          [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => {
+            ctx.beginPath();
+            ctx.moveTo(sx * outS, sy * outS);
+            ctx.lineTo(sx * inS + offX, sy * inS + offY);
+            ctx.stroke();
+          });
+          ctx.restore();
+
+          // 3. Defender Suspended in Zero-Gravity Space -> Vaporized by the Cosmic Mega-Laser!
+          const laserStart = 0.30;
+          if (p < laserStart) {
+            const floatY = targetY + Math.sin(p * 14) * 14;
+            ctx.save();
+            ctx.translate(targetX, floatY);
+            ctx.rotate(Math.sin(p * 9) * 0.25);
+            drawChaserSilhouette(fa.spec, 0, 0, 34, 0, false);
+            ctx.restore();
+          } else {
+            const beamP = clamp((p - laserStart) / 0.44, 0, 1);
+            const shakeY = Math.sin(p * 140) * 9;
+            const beamWidth = 46 + Math.sin(p * 48) * 14;
+
+            // Cosmic Mega-Laser Beam Stretching Across the Screen!
+            const beamEndX = cubeX + (COURT_W - cubeX + 60) * Math.min(1, beamP * 3.5);
+
+            // Outer Electric Cyan/Magenta Plasma Sheath
+            ctx.strokeStyle = "#0284c7";
+            ctx.lineWidth = beamWidth + 28;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(cubeX, cubeY);
+            ctx.lineTo(beamEndX, targetY + shakeY);
+            ctx.stroke();
+
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = beamWidth;
+            ctx.beginPath();
+            ctx.moveTo(cubeX, cubeY);
+            ctx.lineTo(beamEndX, targetY + shakeY);
+            ctx.stroke();
+
+            // Pure White-Hot Core
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = beamWidth * 0.45;
+            ctx.beginPath();
+            ctx.moveTo(cubeX, cubeY);
+            ctx.lineTo(beamEndX, targetY + shakeY);
+            ctx.stroke();
+
+            // Defender Getting Atomized Inside the Beam!
+            if (beamP < 0.78) {
+              const dis = beamP / 0.78;
+              ctx.save();
+              ctx.globalAlpha = sceneAlpha * Math.max(0, 1 - dis);
+              ctx.translate(targetX + dis * 110 + Math.sin(p * 120) * 12, targetY + shakeY);
+              ctx.rotate(dis * 18);
+              ctx.scale(1 - dis * 0.65, 1 - dis * 0.65);
+              drawChaserSilhouette(fa.spec, 0, 0, 34, 0, true);
+              ctx.restore();
+            }
+
+            // Cosmic Energy Particles Streaming Off the Impact Point
+            for (let sp = 0; sp < 14; sp++) {
+              const spAng = ((sp * 1.37) % (Math.PI * 2));
+              const spDist = ((p * 420 + sp * 37) % 165);
+              ctx.fillStyle = sp % 2 === 0 ? "#ffffff" : "#38bdf8";
+              ctx.beginPath();
+              ctx.arc(targetX + Math.cos(spAng) * spDist, targetY + Math.sin(spAng) * spDist, 5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // 4. Header Callout Banner
+          ctx.font = "900 38px 'Bangers', Impact, sans-serif";
+          ctx.textAlign = "center";
+          ctx.strokeStyle = PALETTE.darkInk;
+          ctx.lineWidth = 7;
+          const tessTitle = p < laserStart
+            ? "🟦 1% RARE TESSERACT SPACE WARP CHARGING!! 🌌"
+            : "⚡ COSMIC TESSERACT OMEGA BEAM!! 💥";
+          ctx.strokeText(tessTitle, COURT_W / 2, 64);
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillText(tessTitle, COURT_W / 2, 64);
+
+          // 5. Blinding Cosmic White-Out Flash (0.64 -> 0.88) Before Returning to the Court!
+          if (p >= 0.64) {
+            const flashP = (p - 0.64) / 0.36;
+            const whiteAlpha = flashP < 0.42
+              ? (flashP / 0.42)
+              : Math.max(0, 1 - (flashP - 0.42) / 0.58);
+            ctx.globalAlpha = whiteAlpha;
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, COURT_W, COURT_H);
+          }
+
           ctx.restore();
           ctx.save();
         } else if (fa.type === "TITANS_TOWER") {
@@ -6879,15 +7479,109 @@
     /* =========================================================================
        HOME SCREEN, SPIN WHEEL, CUSTOMIZER, CREDITS & COUNTDOWN SCREENS
        ========================================================================= */
+    function drawDancingJulianBackground() {
+      const t = performance.now() * 0.006;
+      const bounce = Math.abs(Math.sin(t * 2)) * 22;
+      const swayX = Math.sin(t) * 65;
+      const tilt = Math.sin(t * 2) * 0.14;
+      const jx = COURT_W / 2 + swayX;
+      const jy = COURT_H / 2 + 36 - bounce;
+
+      ctx.save();
+      // Spotlight Glow Behind Dancing Julian
+      const spotGrad = ctx.createRadialGradient(jx, jy - 10, 20, jx, jy - 10, 250);
+      spotGrad.addColorStop(0, "rgba(255, 230, 0, 0.55)");
+      spotGrad.addColorStop(0.55, "rgba(16, 239, 131, 0.25)");
+      spotGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = spotGrad;
+      ctx.beginPath();
+      ctx.arc(jx, jy - 10, 250, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Floor Shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+      ctx.beginPath();
+      ctx.ellipse(jx, COURT_H / 2 + 165, 86 - bounce * 0.5, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(jx, jy);
+      ctx.rotate(tilt);
+
+      // Dancing Arms Pumping to the Beat
+      const leftArmAng = -0.8 + Math.sin(t * 2) * 0.65;
+      const rightArmAng = 0.8 - Math.cos(t * 2) * 0.65;
+      ctx.strokeStyle = PALETTE.darkInk;
+      ctx.lineWidth = 18;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-42, 6);
+      ctx.lineTo(-42 + Math.cos(leftArmAng - Math.PI / 2) * 58, 6 + Math.sin(leftArmAng - Math.PI / 2) * 58);
+      ctx.moveTo(42, 6);
+      ctx.lineTo(42 + Math.cos(rightArmAng - Math.PI / 2) * 58, 6 + Math.sin(rightArmAng - Math.PI / 2) * 58);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#ffdbac";
+      ctx.lineWidth = 11;
+      ctx.stroke();
+
+      // Dancing Legs & Sneakers
+      const kickL = Math.max(0, Math.sin(t * 2)) * 22;
+      const kickR = Math.max(0, -Math.sin(t * 2)) * 22;
+      ctx.strokeStyle = PALETTE.darkInk;
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.moveTo(-22, 52);
+      ctx.lineTo(-34 - kickL * 0.5, 108 - kickL);
+      ctx.moveTo(22, 52);
+      ctx.lineTo(34 + kickR * 0.5, 108 - kickR);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#ffdbac";
+      ctx.lineWidth = 11;
+      ctx.stroke();
+
+      ctx.fillStyle = PALETTE.neonMint;
+      ctx.strokeStyle = PALETTE.darkInk;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(-54 - kickL * 0.5, 100 - kickL, 34, 16, 7);
+      ctx.roundRect(20 + kickR * 0.5, 100 - kickR, 34, 16, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // Giant Dancing Julian Bitmoji
+      drawCharacterBitmoji("JULIAN", 0, 0, 56, {
+        lookX: Math.sin(t) * 2.5,
+        lookY: Math.cos(t * 2) * 1.5,
+        jerseyColor: PALETTE.electricPurple,
+        jerseyNumber: 1,
+        showBody: true
+      });
+
+      // Floating Musical Notes Around Julian
+      const notes = ["🎵", "🎶", "🔥", "💃"];
+      notes.forEach((n, idx) => {
+        const na = t * 1.4 + (idx * Math.PI) / 2;
+        const nx = Math.cos(na) * 135;
+        const ny = -35 + Math.sin(na * 1.5) * 45;
+        ctx.font = "900 30px 'Fredoka', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(n, nx, ny);
+      });
+
+      ctx.restore();
+    }
+
     function drawHomeScreen() {
       drawCourt();
       drawHoop();
+      drawDancingJulianBackground();
 
       ctx.save();
-      ctx.fillStyle = "rgba(25, 8, 43, 0.76)";
+      ctx.fillStyle = "rgba(25, 8, 43, 0.54)";
       ctx.fillRect(0, 0, COURT_W, COURT_H);
 
-      ctx.fillStyle = PALETTE.paperCream;
+      ctx.fillStyle = "rgba(255, 253, 245, 0.86)";
       ctx.strokeStyle = PALETTE.darkInk;
       ctx.lineWidth = 6;
       ctx.beginPath();
@@ -7294,7 +7988,7 @@
       ctx.font = "900 36px 'Bangers', Impact, sans-serif";
       ctx.textAlign = "center";
       ctx.fillStyle = PALETTE.electricPurple;
-      ctx.fillText("🎨 CUSTOMIZE BALLER (8 HEROES) & COURT (33 ARENAS) 🎨", COURT_W / 2, 64);
+      ctx.fillText("🎨 CUSTOMIZE BALLER (8 HEROES) & COURT (4 ARENAS) 🎨", COURT_W / 2, 64);
 
       // 1. 8 Character Bitmoji Cards (Top Row)
       const cardW = 112;
@@ -7336,65 +8030,55 @@
         ctx.fillText(selected ? "✅ EQUIPPED" : "TAP TO PICK", cx + cardW / 2, cy + 139);
       });
 
-      // 2. Court Category Tabs
-      const groups = [
-        { id: "SPECIAL", label: "⭐ SPECIAL (JULIAN, PEACH, MINION)", x: 64,  w: 295 },
-        { id: "EAST",    label: "🏀 NBA EASTERN (15 TEAMS)",          x: 374, w: 305 },
-        { id: "WEST",    label: "🏀 NBA WESTERN (15 TEAMS)",          x: 694, w: 302 }
-      ];
+      // 2. Court Section Header
+      ctx.fillStyle = PALETTE.hotPink;
+      ctx.strokeStyle = PALETTE.darkInk;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.roundRect(64, 260, COURT_W - 128, 34, 11);
+      ctx.fill();
+      ctx.stroke();
 
-      groups.forEach((g) => {
-        const isTabActive = customizeCourtGroup === g.id;
-        ctx.fillStyle = isTabActive ? PALETTE.hotPink : "#e2e8f0";
-        ctx.strokeStyle = PALETTE.darkInk;
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.roundRect(g.x, 264, g.w, 34, 11);
-        ctx.fill();
-        ctx.stroke();
+      ctx.font = "900 19px 'Bangers', sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.fillText("🏟️ SELECT YOUR COURT (JULIAN • CLUB BAR • DISCO LIGHT-UP FLOOR • DESERT OASIS)", COURT_W / 2, 284);
 
-        ctx.font = "900 17px 'Bangers', sans-serif";
-        ctx.fillStyle = isTabActive ? "#ffffff" : PALETTE.darkInk;
-        ctx.textAlign = "center";
-        ctx.fillText(g.label, g.x + g.w / 2, 287);
-      });
-
-      // 3. 5x3 Court Selection Grid
-      const visibleCourts = COURT_ROSTER.filter((c) => c.group === customizeCourtGroup);
-      visibleCourts.forEach((court, idx) => {
-        const col = idx % 5;
-        const row = Math.floor(idx / 5);
-        const cx = 64 + col * 189;
-        const cy = 308 + row * 68;
+      // 3. 2x2 Court Selection Grid
+      COURT_ROSTER.forEach((court, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const cx = 64 + col * 474;
+        const cy = 304 + row * 98;
         const isCourtSelected = (storeData.courtId || "JULIAN") === court.id;
 
         ctx.fillStyle = isCourtSelected ? PALETTE.brightYellow : "#f8fafc";
         ctx.strokeStyle = PALETTE.darkInk;
-        ctx.lineWidth = isCourtSelected ? 4 : 2.5;
+        ctx.lineWidth = isCourtSelected ? 4.5 : 3;
         ctx.beginPath();
-        ctx.roundRect(cx, cy, 174, 60, 12);
+        ctx.roundRect(cx, cy, 458, 84, 14);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = court.floor1;
         ctx.strokeStyle = PALETTE.darkInk;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.roundRect(cx + 8, cy + 10, 38, 40, 7);
+        ctx.roundRect(cx + 12, cy + 12, 68, 60, 9);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = court.keyFill;
-        ctx.fillRect(cx + 11, cy + 19, 16, 22);
+        ctx.fillRect(cx + 16, cy + 25, 28, 34);
 
-        ctx.font = "900 15px 'Bangers', sans-serif";
+        ctx.font = "900 22px 'Bangers', sans-serif";
         ctx.textAlign = "left";
         ctx.fillStyle = PALETTE.darkInk;
-        ctx.fillText(court.short, cx + 53, cy + 28);
+        ctx.fillText(court.name, cx + 94, cy + 38);
 
-        ctx.font = "900 11px 'Fredoka', sans-serif";
+        ctx.font = "900 13px 'Fredoka', sans-serif";
         ctx.fillStyle = isCourtSelected ? "#059669" : "#64748b";
-        ctx.fillText(isCourtSelected ? "✅ ACTIVE COURT" : "TAP TO SELECT", cx + 53, cy + 47);
+        ctx.fillText(isCourtSelected ? "✅ ACTIVE ARENA" : "TAP TO SELECT COURT", cx + 94, cy + 63);
       });
 
       // 4. Bottom Jersey Swatch Bar + Save & Return Button
@@ -7737,11 +8421,12 @@
     }
 
     function drawEndScreen(isWin) {
+      drawDancingJulianBackground();
       ctx.save();
-      ctx.fillStyle = "rgba(25, 8, 43, 0.84)";
+      ctx.fillStyle = "rgba(25, 8, 43, 0.62)";
       ctx.fillRect(0, 0, COURT_W, COURT_H);
 
-      ctx.fillStyle = PALETTE.paperCream;
+      ctx.fillStyle = "rgba(255, 253, 245, 0.88)";
       ctx.strokeStyle = PALETTE.darkInk;
       ctx.lineWidth = 6;
       ctx.beginPath();
@@ -7912,6 +8597,66 @@
       drawDefenders();
       drawPlayer();
       drawBasketball();
+
+      // Special Greened Dunk Technique Visual Effects on the Rim!
+      if (game.dunkEffect && game.dunkEffect.timer > 0) {
+        const de = game.dunkEffect;
+        const dp = 1 - (de.timer / de.maxTimer);
+        ctx.save();
+        ctx.translate(de.x, de.y);
+        ctx.globalAlpha = Math.max(0, 1 - dp);
+
+        if (de.style === "360_WINDMILL") {
+          // Spinning Cyan/Mint Tornado Vortex Around the Rim
+          ctx.rotate(dp * 16);
+          for (let ring = 0; ring < 3; ring++) {
+            ctx.strokeStyle = ring % 2 === 0 ? "#38bdf8" : PALETTE.neonMint;
+            ctx.lineWidth = 5 - ring;
+            ctx.beginPath();
+            ctx.arc(0, 0, 26 + ring * 22 + dp * 45, 0, Math.PI * 1.45);
+            ctx.stroke();
+          }
+        } else if (de.style === "EASTBAY_LEGS") {
+          // Electric Yellow & Magenta Lightning Bolts Criss-Crossing the Rim
+          for (let b = 0; b < 6; b++) {
+            const ang = (b / 6) * Math.PI * 2 + dp * 4;
+            const r1 = 18 + dp * 20;
+            const r2 = 52 + dp * 65;
+            ctx.strokeStyle = b % 2 === 0 ? PALETTE.brightYellow : PALETTE.vividMagenta;
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+            ctx.lineTo(Math.cos(ang + 0.25) * ((r1 + r2) * 0.5), Math.sin(ang + 0.25) * ((r1 + r2) * 0.5));
+            ctx.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2);
+            ctx.stroke();
+          }
+        } else if (de.style === "REVERSE_BACK") {
+          // Blazing Hot-Pink & Orange Fire Ring
+          ctx.strokeStyle = PALETTE.hotPink;
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.arc(0, 0, 24 + dp * 78, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = "#ff6b00";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(0, 0, 14 + dp * 54, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          // Tomahawk Neon-Mint & Gold Starburst Rays
+          for (let r = 0; r < 8; r++) {
+            const ang = (r / 8) * Math.PI * 2;
+            ctx.strokeStyle = r % 2 === 0 ? PALETTE.neonMint : PALETTE.brightYellow;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * (16 + dp * 18), Math.sin(ang) * (16 + dp * 18));
+            ctx.lineTo(Math.cos(ang) * (46 + dp * 68), Math.sin(ang) * (46 + dp * 68));
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
       drawFinisherAnimations();
 
       particles.forEach((pt) => {
@@ -8091,6 +8836,38 @@
       const el = document.getElementById("hypeQuoteText");
       if (el) el.textContent = HYPE_QUOTES[quoteIndex];
     }
+
+    function updateFullscreenButtons() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const label = isFs ? "🗗 EXIT FULL SCREEN" : "⛶ FULL SCREEN";
+      const hb = document.getElementById("btnFullscreenHotbar");
+      const ab = document.getElementById("btnFullscreenArena");
+      if (hb) hb.textContent = label;
+      if (ab) ab.textContent = label;
+    }
+
+    function toggleGameFullscreen() {
+      ensureAudio();
+      const arena = document.getElementById("arenaPanel");
+      if (!arena) return;
+      switchHotbarTab("arenaPanel", document.querySelector('[data-tab="arenaPanel"]'));
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      try {
+        if (!isFs) {
+          if (arena.requestFullscreen) arena.requestFullscreen();
+          else if (arena.webkitRequestFullscreen) arena.webkitRequestFullscreen();
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+      } catch (e) {
+        showScrapbookToast("⚠️ FULLSCREEN BLOCKED BY BROWSER!");
+      }
+      focusArenaCanvas();
+    }
+
+    document.addEventListener("fullscreenchange", updateFullscreenButtons);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenButtons);
 
     function copyFullHtmlToClipboard() {
       try {
