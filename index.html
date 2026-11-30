@@ -62,49 +62,164 @@
     }
 
     .project-card:hover {
-      transform: translate(-3px, -4px) rotate(-0.5deg);
-      box-shadow: 11px 11px 0px var(--ink-dark);
+      transform: translate(-4px, -7px) rotate(-1.2deg) scale(1.035);
+      box-shadow: 12px 12px 0px var(--ink-dark), 0 0 26px #10ef83, 0 0 42px #ee117b;
+      border-color: #10ef83;
+      z-index: 20;
+    }
+
+    .project-card {
+      overflow: hidden;
+    }
+
+    .project-card::before {
+      content: "";
+      position: absolute;
+      inset: -60%;
+      background: conic-gradient(from 0deg, transparent 0deg, rgba(16, 239, 131, 0.35) 90deg, rgba(238, 17, 123, 0.35) 180deg, rgba(158, 202, 53, 0.35) 270deg, transparent 360deg);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      animation: cardAuraSpin 3.2s linear infinite;
+    }
+
+    .project-card:hover::before {
+      opacity: 1;
+    }
+
+    @keyframes cardAuraSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .card-emoji {
+      display: inline-block;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+    }
+
+    .project-card:hover .card-emoji {
+      transform: scale(1.28) rotate(-8deg);
+      filter: drop-shadow(0 0 12px #10ef83) drop-shadow(0 0 18px #9eca35);
+      animation: emojiSuperBounce 0.65s ease-in-out infinite alternate;
+    }
+
+    @keyframes emojiSuperBounce {
+      0% { transform: scale(1.22) translateY(0px) rotate(-8deg); }
+      100% { transform: scale(1.36) translateY(-6px) rotate(8deg); }
+    }
+
+    .card-desc-box {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .project-card:hover .card-desc-box {
+      transform: scale(1.03);
+      border-color: #10ef83;
+      box-shadow: 0 0 18px rgba(16, 239, 131, 0.85), 4px 4px 0px #180429;
+    }
+
+    .hover-spark-badge {
+      opacity: 0;
+      transform: scale(0.6) rotate(-12deg);
+      transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .project-card:hover .hover-spark-badge {
+      opacity: 1;
+      transform: scale(1.08) rotate(4deg);
+    }
+
+    /* =========================================================
+       CARD HOVER BACKGROUND EXPLOSION LAYER (LIGHTNING, FIRE, SUPERNOVA!)
+       ========================================================= */
+    #bg-explosion-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      overflow: hidden;
+    }
+
+    .bg-shockwave {
+      position: absolute;
+      border-radius: 9999px;
+      transform: translate(-50%, -50%) scale(0.1);
+      animation: shockwaveExpand 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shockwaveExpand {
+      0% { opacity: 0.98; transform: translate(-50%, -50%) scale(0.1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(7.5); }
+    }
+
+    .bg-fx-particle {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      animation: fxBurstFly var(--dur, 1.1s) cubic-bezier(0.16, 0.88, 0.3, 1.1) forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes fxBurstFly {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+      }
+      75% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) scale(var(--end-scale, 1.5)) rotate(var(--rot, 240deg));
+      }
+    }
+
+    .bg-bolt-strike {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      animation: boltStrikeFade 0.55s ease-out forwards;
+    }
+
+    @keyframes boltStrikeFade {
+      0% { opacity: 1; filter: brightness(1.4); }
+      40% { opacity: 0.4; }
+      65% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .bg-lightning-flash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at var(--fx-x, 50%) var(--fx-y, 50%), rgba(16, 239, 131, 0.55), rgba(175, 18, 237, 0.4) 55%, rgba(139, 22, 233, 0.25) 100%);
+      animation: bgFlashFade 0.65s ease-out forwards;
+    }
+
+    .bg-fire-flash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at var(--fx-x, 50%) var(--fx-y, 50%), rgba(238, 17, 123, 0.62), rgba(255, 115, 0, 0.45) 55%, rgba(238, 17, 123, 0.25) 100%);
+      animation: bgFlashFade 0.75s ease-out forwards;
+    }
+
+    .bg-nova-flash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at var(--fx-x, 50%) var(--fx-y, 50%), rgba(175, 18, 237, 0.62), rgba(158, 202, 53, 0.45) 48%, rgba(16, 239, 131, 0.35) 75%, transparent 100%);
+      animation: bgFlashFade 0.75s ease-out forwards;
+    }
+
+    @keyframes bgFlashFade {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
     }
 
     .project-card-chosen {
       outline: 5px dashed #10ef83;
       outline-offset: 4px;
-    }
-
-    /* Interactive Basketball Icon Hover Preview Popover */
-    .ball-hover-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .ball-preview-card {
-      position: absolute;
-      top: calc(100% + 12px);
-      left: 50%;
-      transform: translateX(-50%) translateY(8px) scale(0.92);
-      width: 268px;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      z-index: 60;
-      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0.18s ease;
-    }
-
-    .ball-hover-wrap:hover .ball-preview-card,
-    .ball-hover-wrap:focus-within .ball-preview-card {
-      opacity: 1;
-      visibility: visible;
-      transform: translateX(-50%) translateY(0px) scale(1);
-    }
-
-    @keyframes ballSpinHover {
-      0%, 100% { transform: rotate(-6deg) scale(1); }
-      50% { transform: rotate(8deg) scale(1.12); }
-    }
-
-    .ball-hover-wrap:hover .bball-icon-anim {
-      animation: ballSpinHover 0.65s ease-in-out infinite;
     }
 
     .kid-btn {
@@ -287,6 +402,9 @@
     <polygon points="55,5 85,52 58,52 75,95 18,42 48,42 30,5" fill="#10ef83" stroke="#180429" stroke-width="4"/>
   </svg>
 
+  <!-- BACKGROUND EXPLOSION EFFECTS LAYER -->
+  <div id="bg-explosion-layer" aria-hidden="true"></div>
+
   <!-- =========================================================
        FLOATING TOAST MESSAGE BOX (NEVER USES alert()!)
        ========================================================= -->
@@ -305,7 +423,7 @@
     <!-- =========================================================
          1. IMPORTANT EVERYDAY HOTBAR (WITH HOVERABLE BASKETBALL ICON!)
          ========================================================= -->
-    <nav aria-label="Important Everyday Hotbar" class="kid-card bg-[#8b16e9] px-3.5 py-2.5">
+    <nav aria-label="Important Everyday Hotbar" class="kid-card bg-[#8b16e9]/95 px-3.5 py-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="bg-[#180429] text-[#10ef83] font-poster text-xs sm:text-sm px-3 py-1.5 rounded-xl border-2 border-[#10ef83]">
@@ -314,49 +432,23 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-2">
-          <!-- HOVERABLE & CLICKABLE BASKETBALL ICON WITH MINI PREVIEW -->
-          <div class="ball-hover-wrap">
-            <a id="hotbar-ball-link" href="basketball_court.html" aria-label="Open Basketball Court Game"
-               class="kid-btn bg-[#10ef83] text-[#180429] px-3.5 py-1.5 text-xs sm:text-sm flex items-center gap-1.5">
-              <span class="bball-icon-anim text-lg inline-block">🏀</span>
-              <span>Basketball Court</span>
-            </a>
+          <a href="https://ursoftchumpmunk.github.io/portfollio/sim1.html"
+             class="kid-btn bg-[#10ef83] text-[#180429] px-3.5 py-1.5 text-xs sm:text-sm flex items-center gap-1.5">
+            <span>🧪</span>
+            <span>Sim 1</span>
+          </a>
 
-            <!-- Small Hover Preview Popup -->
-            <div class="ball-preview-card bg-[#180429] text-white p-2.5 rounded-2xl border-4 border-[#10ef83] shadow-[6px_6px_0px_#ee117b]">
-              <div class="flex items-center justify-between text-[10px] font-extrabold text-[#9eca35] mb-1">
-                <span>⚡ LIVE GAME PREVIEW</span>
-                <span class="bg-[#ee117b] text-white px-1.5 py-0.5 rounded">CLICK TO PLAY</span>
-              </div>
-              <!-- Mini Lakers Court SVG Preview -->
-              <div class="w-full h-28 rounded-xl border-2 border-[#FDB927] overflow-hidden mb-1.5 bg-[#552583]">
-                <svg viewBox="0 0 300 130" class="w-full h-full">
-                  <rect width="300" height="130" fill="#552583"/>
-                  <rect x="18" y="12" width="264" height="106" rx="10" fill="#e8b34e" stroke="#FDB927" stroke-width="3"/>
-                  <rect x="114" y="12" width="72" height="52" fill="#552583" stroke="#FDB927" stroke-width="2.5"/>
-                  <circle cx="150" cy="34" r="11" fill="none" stroke="#ee117b" stroke-width="3"/>
-                  <!-- Player + 2K Green Aura -->
-                  <circle cx="96" cy="82" r="20" fill="rgba(16,239,131,0.45)"/>
-                  <circle cx="96" cy="82" r="13" fill="#ff8c24" stroke="#180429" stroke-width="2.5"/>
-                  <path d="M 83,82 L 109,82 M 96,69 L 96,95" stroke="#180429" stroke-width="2"/>
-                  <!-- 2K Green Meter -->
-                  <rect x="216" y="26" width="18" height="72" rx="6" fill="#180429" stroke="#10ef83" stroke-width="2.5"/>
-                  <rect x="219" y="42" width="12" height="18" fill="#10ef83"/>
-                  <rect x="217" y="48" width="16" height="5" fill="#ee117b"/>
-                  <text x="150" y="110" text-anchor="middle" font-size="11" font-weight="900" fill="#552583">LAKERS COURT • 2K GREEN!</text>
-                </svg>
-              </div>
-              <div class="font-poster text-xs text-[#10ef83]">Super Neon Lakers Court</div>
-              <div class="font-comic font-bold text-[11px] text-white/90 leading-snug">
-                2K Green Swoosh &amp; Swish, Air Dunks, LeBron (#23), Curry (#30) &amp; D-Wade (#3)!
-              </div>
-            </div>
-          </div>
+          <a href="https://ursoftchumpmunk.github.io/portfollio/sim2.html"
+             class="kid-btn bg-[#9eca35] text-[#180429] px-3.5 py-1.5 text-xs sm:text-sm flex items-center gap-1.5">
+            <span>🌋</span>
+            <span>Sim 2</span>
+          </a>
 
-          <button id="open-settings-btn" class="kid-btn bg-white text-[#180429] px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1">
-            <span>⚙️</span>
-            <span>Settings &amp; Links</span>
-          </button>
+          <a href="https://ursoftchumpmunk.github.io/portfollio/game1.html"
+             class="kid-btn bg-white text-[#180429] px-3.5 py-1.5 text-xs sm:text-sm flex items-center gap-1.5">
+            <span>🕹️</span>
+            <span>Game 1</span>
+          </a>
 
           <button id="toggle-lava-btn" class="kid-btn bg-[#ee117b] text-white px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1" title="Toggle Lava & Thunder">
             <span>🌋</span>
@@ -377,7 +469,7 @@
     <!-- =========================================================
          2. COMPACT HERO BANNER: LEGNY'S CS PORTOFOLIO & DESCRIPTION
          ========================================================= -->
-    <header class="kid-card bg-[#9eca35] px-4 py-3.5 sm:px-6 sm:py-4 relative">
+    <header class="kid-card bg-[#9eca35]/95 px-4 py-3.5 sm:px-6 sm:py-4 relative">
       <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
         <div class="text-center lg:text-left flex-1">
           <div class="inline-block bg-[#ee117b] text-white text-[11px] sm:text-xs font-extrabold px-3 py-0.5 rounded-full border-2 border-[#180429] mb-1.5 sticker-wiggle">
@@ -430,186 +522,124 @@
     </header>
 
     <!-- =========================================================
-         3. SINGLE-PAGE 4 SPOTS GRID: #1 BASKETBALL COURT + 3 BLANK SPOTS
+         3. SINGLE-PAGE 3 PORTFOLIO CARDS GRID
          ========================================================= -->
-    <main id="projects-section" class="kid-card bg-[#af12ed] p-4 sm:p-5 flex-1 flex flex-col justify-center">
+    <main id="projects-section" class="kid-card bg-[#af12ed]/80 backdrop-blur-[2px] p-4 sm:p-5 flex-1 flex flex-col justify-center">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h2 class="font-poster text-xl sm:text-2xl text-white drop-shadow-[3px_3px_0px_#180429]">
-          🎮 MY PROJECT SPOTS (HOVER &amp; CLICK THE BASKETBALL!)
+          🎮 MY PORTFOLIO CARDS (CLICK ANY CARD TO LAUNCH!)
         </h2>
         <span class="bg-[#180429] text-[#10ef83] text-xs font-extrabold px-3 py-1 rounded-full border-2 border-[#10ef83]">
-          1 ACTIVE GAME • 3 BLANK SPOTS
+          3 LIVE PROJECT LINKS!
         </span>
       </div>
 
-      <!-- 4 SPOTS IN ONE SINGLE-PAGE ROW ON DESKTOP (2x2 ON TABLET, 1 COL ON MOBILE) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- 3 PORTFOLIO CARDS IN ONE SINGLE-PAGE ROW ON DESKTOP -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
         <!-- =====================================================
-             SPOT #1: BASKETBALL COURT (HOVER ICON = MINI PREVIEW, CLICK = SITE!)
+             CARD #1: SIM 1 (https://ursoftchumpmunk.github.io/portfollio/sim1.html)
              ===================================================== -->
-        <article id="spot1-card" data-href="basketball_court.html" role="link" tabindex="0"
-                 class="kid-card project-card bg-[#9eca35] p-4 flex flex-col justify-between relative cursor-pointer">
-          <div>
+        <article data-href="https://ursoftchumpmunk.github.io/portfollio/sim1.html" data-fx="lightning" role="link" tabindex="0"
+                 class="kid-card project-card bg-[#8b16e9] text-white p-4 flex flex-col justify-between relative cursor-pointer">
+          <div class="relative z-10">
             <div class="flex items-center justify-between gap-1.5 mb-2">
-              <span class="bg-[#ee117b] text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border-2 border-[#180429]">
-                SPOT #1 • GAME
+              <span class="bg-[#10ef83] text-[#180429] text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border-2 border-[#180429]">
+                CARD #1 • SIM 1
               </span>
-              <span class="bg-[#180429] text-[#10ef83] text-[10px] font-extrabold px-2 py-0.5 rounded-full">
-                HOVER BALL!
+              <span class="hover-spark-badge bg-[#ee117b] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full border-2 border-[#180429]">
+                ⚡ CLICK TO BLAST OFF! ⚡
               </span>
             </div>
 
-            <h3 class="font-poster text-lg sm:text-xl text-[#180429] mb-1 leading-tight">
-              <a id="spot1-title-link" href="basketball_court.html" class="hover:underline decoration-4 decoration-[#ee117b]">
-                Super Neon Lakers Court
+            <h3 class="font-poster text-lg sm:text-xl text-[#9eca35] drop-shadow-[2px_2px_0px_#180429] mb-1 leading-tight">
+              <a href="https://ursoftchumpmunk.github.io/portfollio/sim1.html" class="hover:underline decoration-4 decoration-[#10ef83]">
+                Simulation #1
               </a>
             </h3>
-            <div class="mb-2">
-              <span id="spot1-url-badge" class="inline-block bg-[#180429] text-[#10ef83] text-[10px] font-extrabold px-2 py-0.5 rounded-md border border-[#10ef83]">
-                🔗 basketball_court.html
+
+            <div class="card-desc-box w-full h-36 my-2 rounded-2xl border-4 border-[#180429] bg-[#180429] flex flex-col items-center justify-center text-center p-3 shadow-[4px_4px_0px_#10ef83]">
+              <span class="card-emoji text-3xl mb-1.5">🧪⚡</span>
+              <span class="font-comic font-extrabold text-xs sm:text-sm text-[#10ef83] leading-snug tracking-wide">
+                MY 1ST GAME EVER MADE USING GEMINI!! 🚀🔥
               </span>
-            </div>
-
-            <!-- BIG INTERACTIVE BASKETBALL ICON WITH HOVER PREVIEW & CLICK LINK -->
-            <div class="w-full flex justify-center my-2">
-              <div class="ball-hover-wrap">
-                <a id="spot1-ball-link" href="basketball_court.html" aria-label="Launch Basketball Court Game"
-                   class="w-28 h-28 rounded-3xl bg-[#180429] border-4 border-[#10ef83] shadow-[5px_5px_0px_#180429] flex flex-col items-center justify-center cursor-pointer group hover:bg-[#552583] transition">
-                  <!-- Custom Crisp Basketball SVG Icon -->
-                  <svg viewBox="0 0 100 100" class="w-16 h-16 bball-icon-anim">
-                    <circle cx="50" cy="50" r="42" fill="#ff8c24" stroke="#180429" stroke-width="5"/>
-                    <path d="M 8,50 L 92,50 M 50,8 L 50,92 M 20,20 Q 50,50 20,80 M 80,20 Q 50,50 80,80"
-                          stroke="#180429" stroke-width="4" fill="none"/>
-                  </svg>
-                  <span class="text-[10px] font-extrabold text-[#10ef83] mt-0.5">HOVER / CLICK</span>
-                </a>
-
-                <!-- Small Preview Card Shown on Hover over the Basketball Icon -->
-                <div class="ball-preview-card bg-[#180429] text-white p-2.5 rounded-2xl border-4 border-[#10ef83] shadow-[6px_6px_0px_#ee117b]">
-                  <div class="flex items-center justify-between text-[10px] font-extrabold text-[#9eca35] mb-1">
-                    <span>🏀 COURT PREVIEW</span>
-                    <span class="bg-[#10ef83] text-[#180429] px-1.5 py-0.5 rounded">READY!</span>
-                  </div>
-                  <div class="w-full h-24 rounded-xl border-2 border-[#FDB927] overflow-hidden mb-1.5 bg-[#552583]">
-                    <svg viewBox="0 0 300 120" class="w-full h-full">
-                      <rect width="300" height="120" fill="#552583"/>
-                      <rect x="18" y="10" width="264" height="100" rx="10" fill="#e8b34e" stroke="#FDB927" stroke-width="3"/>
-                      <rect x="114" y="10" width="72" height="48" fill="#552583" stroke="#FDB927" stroke-width="2.5"/>
-                      <circle cx="150" cy="30" r="10" fill="none" stroke="#ee117b" stroke-width="3"/>
-                      <circle cx="105" cy="76" r="18" fill="rgba(16,239,131,0.5)"/>
-                      <circle cx="105" cy="76" r="11" fill="#ff8c24" stroke="#180429" stroke-width="2.5"/>
-                      <rect x="215" y="22" width="16" height="68" rx="5" fill="#180429" stroke="#10ef83" stroke-width="2"/>
-                      <rect x="218" y="38" width="10" height="16" fill="#10ef83"/>
-                      <text x="150" y="102" text-anchor="middle" font-size="10" font-weight="900" fill="#552583">CLICK TO PLAY HOOPS!</text>
-                    </svg>
-                  </div>
-                  <div class="font-poster text-xs text-[#10ef83]">Super Neon Lakers Court</div>
-                  <div class="font-comic font-bold text-[11px] text-white/90">
-                    Click the basketball icon to jump straight into the game!
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
 
-          <a id="spot1-card-btn" href="basketball_court.html"
-             class="kid-btn bg-[#ee117b] text-white py-2 px-3 text-xs sm:text-sm text-center flex items-center justify-center gap-1.5 mt-2">
-            <span>🚀 PLAY BASKETBALL!</span>
+          <a href="https://ursoftchumpmunk.github.io/portfollio/sim1.html"
+             class="relative z-10 kid-btn bg-[#10ef83] text-[#180429] py-2 px-3 text-xs sm:text-sm text-center flex items-center justify-center gap-1.5 mt-2">
+            <span>🚀 OPEN SIM 1!</span>
           </a>
         </article>
 
         <!-- =====================================================
-             SPOT #2: BLANK SPOT
+             CARD #2: SIM 2 (https://ursoftchumpmunk.github.io/portfollio/sim2.html)
              ===================================================== -->
-        <article id="blank-slot-2" class="kid-card bg-[#fdf8ff]/95 p-4 flex flex-col justify-between border-dashed">
-          <div>
+        <article data-href="https://ursoftchumpmunk.github.io/portfollio/sim2.html" data-fx="fire" role="link" tabindex="0"
+                 class="kid-card project-card bg-[#ee117b] text-white p-4 flex flex-col justify-between relative cursor-pointer">
+          <div class="relative z-10">
             <div class="flex items-center justify-between gap-1.5 mb-2">
-              <span class="bg-[#8b16e9] text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border-2 border-[#180429]">
-                SPOT #2
+              <span class="bg-[#9eca35] text-[#180429] text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border-2 border-[#180429]">
+                CARD #2 • SIM 2
               </span>
-              <span class="bg-[#180429]/15 text-[#180429] text-[10px] font-extrabold px-2 py-0.5 rounded-full">
-                BLANK
+              <span class="hover-spark-badge bg-[#10ef83] text-[#180429] text-[10px] font-extrabold px-2 py-0.5 rounded-full border-2 border-[#180429]">
+                🌋 PURE AI POWER! 🌋
               </span>
             </div>
 
-            <h3 id="slot-title-2" class="font-poster text-lg text-[#180429]/50 mb-2">
-              [ BLANK SPOT ]
+            <h3 class="font-poster text-lg sm:text-xl text-white drop-shadow-[2px_2px_0px_#180429] mb-1 leading-tight">
+              <a href="https://ursoftchumpmunk.github.io/portfollio/sim2.html" class="hover:underline decoration-4 decoration-[#9eca35]">
+                Simulation #2
+              </a>
             </h3>
 
-            <div class="w-full h-28 my-2 rounded-2xl border-4 border-dashed border-[#180429]/35 bg-[#8b16e9]/10 flex flex-col items-center justify-center text-center p-2">
-              <span class="text-2xl opacity-45">➕</span>
-              <span class="font-comic font-bold text-xs text-[#180429]/55 mt-1">
-                Empty Spot #2
+            <div class="card-desc-box w-full h-36 my-2 rounded-2xl border-4 border-[#180429] bg-[#180429] flex flex-col items-center justify-center text-center p-3 shadow-[4px_4px_0px_#9eca35]">
+              <span class="card-emoji text-3xl mb-1.5">🌋🔬</span>
+              <span class="font-comic font-extrabold text-xs sm:text-sm text-[#9eca35] leading-snug tracking-wide">
+                EXPERIMENTING ON HOW TO USE AI AND CONTROL IT TO DO WHATEVER U WANT!! ⚡🤖
               </span>
             </div>
           </div>
 
-          <div id="slot-action-2" class="py-2 px-3 rounded-2xl border-2 border-dashed border-[#180429]/30 text-center text-xs font-extrabold text-[#180429]/45 mt-2">
-            BLANK SPOT
-          </div>
+          <a href="https://ursoftchumpmunk.github.io/portfollio/sim2.html"
+             class="relative z-10 kid-btn bg-[#9eca35] text-[#180429] py-2 px-3 text-xs sm:text-sm text-center flex items-center justify-center gap-1.5 mt-2">
+            <span>🚀 OPEN SIM 2!</span>
+          </a>
         </article>
 
         <!-- =====================================================
-             SPOT #3: BLANK SPOT
+             CARD #3: GAME 1 (https://ursoftchumpmunk.github.io/portfollio/game1.html)
              ===================================================== -->
-        <article id="blank-slot-3" class="kid-card bg-[#fdf8ff]/95 p-4 flex flex-col justify-between border-dashed">
-          <div>
+        <article data-href="https://ursoftchumpmunk.github.io/portfollio/game1.html" data-fx="supernova" role="link" tabindex="0"
+                 class="kid-card project-card bg-[#10ef83] text-[#180429] p-4 flex flex-col justify-between relative cursor-pointer">
+          <div class="relative z-10">
             <div class="flex items-center justify-between gap-1.5 mb-2">
               <span class="bg-[#af12ed] text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border-2 border-[#180429]">
-                SPOT #3
+                CARD #3 • GAME 1
               </span>
-              <span class="bg-[#180429]/15 text-[#180429] text-[10px] font-extrabold px-2 py-0.5 rounded-full">
-                BLANK
+              <span class="hover-spark-badge bg-[#ee117b] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full border-2 border-[#180429]">
+                🔥 EPIC MASTERPIECE! 🔥
               </span>
             </div>
 
-            <h3 id="slot-title-3" class="font-poster text-lg text-[#180429]/50 mb-2">
-              [ BLANK SPOT ]
+            <h3 class="font-poster text-lg sm:text-xl text-[#180429] mb-1 leading-tight">
+              <a href="https://ursoftchumpmunk.github.io/portfollio/game1.html" class="hover:underline decoration-4 decoration-[#ee117b]">
+                Game #1
+              </a>
             </h3>
 
-            <div class="w-full h-28 my-2 rounded-2xl border-4 border-dashed border-[#180429]/35 bg-[#af12ed]/10 flex flex-col items-center justify-center text-center p-2">
-              <span class="text-2xl opacity-45">➕</span>
-              <span class="font-comic font-bold text-xs text-[#180429]/55 mt-1">
-                Empty Spot #3
+            <div class="card-desc-box w-full h-36 my-2 rounded-2xl border-4 border-[#180429] bg-[#180429] flex flex-col items-center justify-center text-center p-3 shadow-[4px_4px_0px_#ee117b]">
+              <span class="card-emoji text-3xl mb-1.5">🕹️⚡</span>
+              <span class="font-comic font-extrabold text-xs sm:text-sm text-[#ee117b] leading-snug tracking-wide">
+                FIRST GAME CREATED — TAKING MY TIME TO BUILD IT INSTEAD OF RUSHING!! 🏆💥
               </span>
             </div>
           </div>
 
-          <div id="slot-action-3" class="py-2 px-3 rounded-2xl border-2 border-dashed border-[#180429]/30 text-center text-xs font-extrabold text-[#180429]/45 mt-2">
-            BLANK SPOT
-          </div>
-        </article>
-
-        <!-- =====================================================
-             SPOT #4: BLANK SPOT
-             ===================================================== -->
-        <article id="blank-slot-4" class="kid-card bg-[#fdf8ff]/95 p-4 flex flex-col justify-between border-dashed">
-          <div>
-            <div class="flex items-center justify-between gap-1.5 mb-2">
-              <span class="bg-[#ee117b] text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border-2 border-[#180429]">
-                SPOT #4
-              </span>
-              <span class="bg-[#180429]/15 text-[#180429] text-[10px] font-extrabold px-2 py-0.5 rounded-full">
-                BLANK
-              </span>
-            </div>
-
-            <h3 id="slot-title-4" class="font-poster text-lg text-[#180429]/50 mb-2">
-              [ BLANK SPOT ]
-            </h3>
-
-            <div class="w-full h-28 my-2 rounded-2xl border-4 border-dashed border-[#180429]/35 bg-[#ee117b]/10 flex flex-col items-center justify-center text-center p-2">
-              <span class="text-2xl opacity-45">➕</span>
-              <span class="font-comic font-bold text-xs text-[#180429]/55 mt-1">
-                Empty Spot #4
-              </span>
-            </div>
-          </div>
-
-          <div id="slot-action-4" class="py-2 px-3 rounded-2xl border-2 border-dashed border-[#180429]/30 text-center text-xs font-extrabold text-[#180429]/45 mt-2">
-            BLANK SPOT
-          </div>
+          <a href="https://ursoftchumpmunk.github.io/portfollio/game1.html"
+             class="relative z-10 kid-btn bg-[#af12ed] text-white py-2 px-3 text-xs sm:text-sm text-center flex items-center justify-center gap-1.5 mt-2">
+            <span>🚀 PLAY GAME 1!</span>
+          </a>
         </article>
 
       </div>
@@ -618,101 +648,19 @@
     <!-- COMPACT FOOTER -->
     <footer class="text-center">
       <div class="inline-block bg-[#180429] text-white px-4 py-1.5 rounded-2xl border-4 border-[#9eca35] shadow-[4px_4px_0px_#ee117b] text-xs font-bold">
-        ⚡ <span class="text-[#10ef83]">Legny's CS Portofolio</span> • Hover or click 🏀 to launch your Basketball Court! ⚡
+        ⚡ <span class="text-[#10ef83]">Legny's CS Portofolio</span> • Click any card to jump straight to your simulations &amp; games! ⚡
       </div>
     </footer>
   </div>
 
   <!-- =========================================================
-       SETTINGS & GITHUB LINK EDITOR MODAL
-       ========================================================= -->
-  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-[#180429]/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="kid-card bg-[#8b16e9] text-white max-w-lg w-full p-5 relative">
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <span class="bg-[#10ef83] text-[#180429] text-xs font-extrabold px-3 py-1 rounded-full border-2 border-[#180429]">
-          ⚙️ SETTINGS &amp; LINKS
-        </span>
-        <button id="close-settings-btn" class="kid-btn bg-[#180429] text-[#10ef83] px-3 py-1 text-xs sm:text-sm">
-          ✖ CLOSE
-        </button>
-      </div>
-
-      <h3 class="font-poster text-xl sm:text-2xl text-[#9eca35] drop-shadow-[2px_2px_0px_#180429] mb-2">
-        BASKETBALL COURT GAME URL
-      </h3>
-      <p class="font-comic font-bold text-xs sm:text-sm text-white/95 mb-3">
-        Set the file path or GitHub Pages URL that opens when you click the basketball icon (defaults to <code class="bg-[#180429] text-[#10ef83] px-1.5 py-0.5 rounded">basketball_court.html</code>):
-      </p>
-
-      <div class="bg-[#180429] p-3 rounded-2xl border-2 border-[#10ef83] mb-4">
-        <label for="basketball-url-input" class="block text-xs font-extrabold text-[#9eca35] mb-1">
-          🏀 SPOT #1: BASKETBALL COURT URL
-        </label>
-        <input
-          id="basketball-url-input"
-          type="text"
-          value="basketball_court.html"
-          placeholder="basketball_court.html"
-          class="w-full px-3 py-2 rounded-xl bg-white text-[#180429] font-bold text-xs sm:text-sm border-2 border-[#ee117b] focus:outline-none focus:border-[#10ef83]"
-        />
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <button id="reset-links-btn" class="kid-btn bg-[#ee117b] text-white px-4 py-2 text-xs sm:text-sm">
-          ↺ Reset Default
-        </button>
-        <button id="save-links-btn" class="kid-btn bg-[#10ef83] text-[#180429] px-5 py-2 text-xs sm:text-sm">
-          💾 SAVE LINK!
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       JAVASCRIPT: LINK SETTINGS, SOUND FX & INTERACTIONS
+       JAVASCRIPT: SOUND FX & INTERACTIONS
        ========================================================= -->
   <script>
-    const STORAGE_KEY = 'legny_cs_portofolio_hoops_url_v2';
-    const DEFAULT_HOOPS_URL = 'basketball_court.html';
-
     const state = {
-      hoopsUrl: DEFAULT_HOOPS_URL,
       soundEnabled: true,
       effectsEnabled: true
     };
-
-    function loadSavedUrl() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved && saved.trim()) {
-          state.hoopsUrl = saved.trim();
-        }
-      } catch (e) {
-        state.hoopsUrl = DEFAULT_HOOPS_URL;
-      }
-    }
-
-    function saveUrl(newUrl) {
-      state.hoopsUrl = newUrl && newUrl.trim() ? newUrl.trim() : DEFAULT_HOOPS_URL;
-      try {
-        localStorage.setItem(STORAGE_KEY, state.hoopsUrl);
-      } catch (e) {
-        // Ignore storage restrictions
-      }
-      applyHoopsLinks();
-    }
-
-    function applyHoopsLinks() {
-      document.getElementById('hotbar-ball-link').setAttribute('href', state.hoopsUrl);
-      document.getElementById('spot1-ball-link').setAttribute('href', state.hoopsUrl);
-      document.getElementById('spot1-card-btn').setAttribute('href', state.hoopsUrl);
-      const titleLink = document.getElementById('spot1-title-link');
-      if (titleLink) titleLink.setAttribute('href', state.hoopsUrl);
-      const urlBadge = document.getElementById('spot1-url-badge');
-      if (urlBadge) urlBadge.textContent = `🔗 ${state.hoopsUrl}`;
-      const spot1Card = document.getElementById('spot1-card');
-      if (spot1Card) spot1Card.setAttribute('data-href', state.hoopsUrl);
-    }
 
     /* =========================================================
        WEB AUDIO SOUND EFFECTS (ZAP & POP)
@@ -742,6 +690,18 @@
           osc.frequency.exponentialRampToValueAtTime(120, now + 0.16);
           gain.gain.setValueAtTime(0.16, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        } else if (type === 'fire') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.exponentialRampToValueAtTime(52, now + 0.24);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        } else if (type === 'supernova') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(1180, now + 0.22);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
         } else {
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(440, now);
@@ -753,9 +713,122 @@
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(now);
-        osc.stop(now + 0.18);
+        osc.stop(now + 0.26);
       } catch (e) {
         // Safe fallback
+      }
+    }
+
+    /* =========================================================
+       BACKGROUND EXPLOSION FX (LIGHTNING, FIRE, ARCADE SUPERNOVA!)
+       ========================================================= */
+    function triggerBackgroundExplosion(fxType, cardEl) {
+      if (!state.effectsEnabled) return;
+      const layer = document.getElementById('bg-explosion-layer');
+      if (!layer || !cardEl) return;
+
+      const rect = cardEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxSpan = Math.max(window.innerWidth, window.innerHeight);
+
+      // 1. Full-Viewport Background Glow Flash across the entire purple background
+      const flash = document.createElement('div');
+      flash.style.setProperty('--fx-x', `${cx}px`);
+      flash.style.setProperty('--fx-y', `${cy}px`);
+      flash.className =
+        fxType === 'lightning'
+          ? 'bg-lightning-flash'
+          : fxType === 'fire'
+          ? 'bg-fire-flash'
+          : 'bg-nova-flash';
+      layer.appendChild(flash);
+      setTimeout(() => flash.remove(), 780);
+
+      // 2. Massive Expanding Shockwave Ring that sweeps across the whole background
+      const ring = document.createElement('div');
+      ring.className = 'bg-shockwave';
+      ring.style.left = `${cx}px`;
+      ring.style.top = `${cy}px`;
+      ring.style.width = '240px';
+      ring.style.height = '240px';
+      ring.style.border =
+        fxType === 'lightning'
+          ? '10px solid #10ef83'
+          : fxType === 'fire'
+          ? '10px solid #ee117b'
+          : '10px solid #9eca35';
+      ring.style.boxShadow =
+        fxType === 'lightning'
+          ? '0 0 45px #10ef83, inset 0 0 30px #9eca35'
+          : fxType === 'fire'
+          ? '0 0 50px #ff6a00, inset 0 0 30px #ee117b'
+          : '0 0 50px #10ef83, inset 0 0 30px #af12ed';
+      layer.appendChild(ring);
+      setTimeout(() => ring.remove(), 980);
+
+      // 3. Full-Screen Jagged Lightning Bolts when hovering Card #1!
+      if (fxType === 'lightning') {
+        const boltSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        boltSvg.setAttribute('class', 'bg-bolt-strike');
+        boltSvg.setAttribute('viewBox', `0 0 ${window.innerWidth} ${window.innerHeight}`);
+        let pathsHtml = '';
+        for (let b = 0; b < 6; b++) {
+          const targetX = (window.innerWidth * (b + 0.5)) / 6 + (Math.random() - 0.5) * 140;
+          const targetY = b % 2 === 0 ? 0 : window.innerHeight;
+          let pts = `${cx},${cy}`;
+          const steps = 6;
+          for (let s = 1; s <= steps; s++) {
+            const t = s / steps;
+            const px = cx + (targetX - cx) * t + (s < steps ? (Math.random() - 0.5) * 110 : 0);
+            const py = cy + (targetY - cy) * t + (s < steps ? (Math.random() - 0.5) * 90 : 0);
+            pts += ` ${px.toFixed(0)},${py.toFixed(0)}`;
+          }
+          const color = b % 2 === 0 ? '#10ef83' : '#9eca35';
+          pathsHtml += `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 14px ${color})"/>`;
+        }
+        boltSvg.innerHTML = pathsHtml;
+        layer.appendChild(boltSvg);
+        setTimeout(() => boltSvg.remove(), 580);
+      }
+
+      // 4. Huge 42-Particle Explosion reaching all corners of the purple background!
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+        const distance = maxSpan * (0.28 + Math.random() * 0.52);
+        const tx = Math.cos(angle) * distance;
+        const ty = Math.sin(angle) * distance - (fxType === 'fire' ? 110 : 0);
+
+        const el = document.createElement('div');
+        el.className = 'bg-fx-particle';
+        el.style.left = `${cx}px`;
+        el.style.top = `${cy}px`;
+        el.style.setProperty('--tx', `${tx.toFixed(0)}px`);
+        el.style.setProperty('--ty', `${ty.toFixed(0)}px`);
+        el.style.setProperty('--rot', `${Math.floor((Math.random() - 0.5) * 720)}deg`);
+        el.style.setProperty('--end-scale', (1.3 + Math.random() * 1.1).toFixed(2));
+        el.style.setProperty('--dur', `${(0.85 + Math.random() * 0.45).toFixed(2)}s`);
+
+        if (fxType === 'lightning') {
+          const boltColor = i % 2 === 0 ? '#10ef83' : '#9eca35';
+          el.innerHTML = `<svg width="58" height="58" viewBox="0 0 100 100"><polygon points="45,5 15,52 42,52 25,95 82,42 52,42 70,5" fill="${boltColor}" stroke="#180429" stroke-width="6"/></svg>`;
+          el.style.filter = `drop-shadow(0 0 16px ${boltColor})`;
+        } else if (fxType === 'fire') {
+          const fireIcons = ['🔥', '💥', '🌋', '🧡', '☄️'];
+          el.textContent = fireIcons[i % fireIcons.length];
+          el.style.fontSize = `${34 + Math.floor(Math.random() * 24)}px`;
+          el.style.filter = 'drop-shadow(0 0 18px #ee117b) drop-shadow(0 0 14px #ff7b00)';
+        } else {
+          // Card #3: Cosmic Rainbow Supernova & Arcade Starburst!
+          const novaIcons = ['🌟', '🚀', '👾', '💎', '⚡', '🌈', '✨'];
+          el.textContent = novaIcons[i % novaIcons.length];
+          el.style.fontSize = `${34 + Math.floor(Math.random() * 24)}px`;
+          el.style.filter = 'drop-shadow(0 0 18px #af12ed) drop-shadow(0 0 14px #10ef83)';
+        }
+
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 1350);
       }
     }
 
@@ -778,53 +851,27 @@
        INITIALIZATION & EVENT LISTENERS
        ========================================================= */
     window.addEventListener('DOMContentLoaded', () => {
-      loadSavedUrl();
-      applyHoopsLinks();
-
-      // Clicking anywhere on Spot #1 card navigates straight to the Basketball Court site
-      const spot1Card = document.getElementById('spot1-card');
-      if (spot1Card) {
-        spot1Card.addEventListener('click', (e) => {
-          if (e.target.closest('a')) return;
-          window.location.href = state.hoopsUrl;
+      // Clicking or hovering on any project card triggers a single background explosion!
+      document.querySelectorAll('.project-card[data-href]').forEach((card) => {
+        card.addEventListener('mouseenter', () => {
+          const fxType = card.getAttribute('data-fx') || 'lightning';
+          triggerBackgroundExplosion(fxType, card);
+          if (fxType === 'lightning') playFx('zap');
+          else if (fxType === 'fire') playFx('fire');
+          else playFx('supernova');
         });
-        spot1Card.addEventListener('keydown', (e) => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('a')) return;
+          const targetHref = card.getAttribute('data-href');
+          if (targetHref) window.location.href = targetHref;
+        });
+        card.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            window.location.href = state.hoopsUrl;
+            const targetHref = card.getAttribute('data-href');
+            if (targetHref) window.location.href = targetHref;
           }
         });
-      }
-
-      // Play sound when hovering over the basketball icons
-      document.querySelectorAll('.ball-hover-wrap').forEach((wrap) => {
-        wrap.addEventListener('mouseenter', () => playFx('pop'));
-      });
-
-      // Settings Modal Controls
-      document.getElementById('open-settings-btn').addEventListener('click', () => {
-        document.getElementById('basketball-url-input').value = state.hoopsUrl;
-        playFx('pop');
-        document.getElementById('settings-modal').classList.remove('hidden');
-      });
-
-      document.getElementById('close-settings-btn').addEventListener('click', () => {
-        document.getElementById('settings-modal').classList.add('hidden');
-      });
-
-      document.getElementById('save-links-btn').addEventListener('click', () => {
-        const val = document.getElementById('basketball-url-input').value;
-        saveUrl(val);
-        document.getElementById('settings-modal').classList.add('hidden');
-        playFx('pop');
-        showToast(`Saved Basketball Court link: ${state.hoopsUrl}`);
-      });
-
-      document.getElementById('reset-links-btn').addEventListener('click', () => {
-        saveUrl(DEFAULT_HOOPS_URL);
-        document.getElementById('basketball-url-input').value = DEFAULT_HOOPS_URL;
-        playFx('zap');
-        showToast('Reset link back to basketball_court.html!');
       });
 
       // Copy Color Palette Hex Codes via document.execCommand('copy')
